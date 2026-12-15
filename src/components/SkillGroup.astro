@@ -1,0 +1,311 @@
+---
+import type { SkillGroup } from '../data/skill-types';
+
+interface Props {
+  group: SkillGroup;
+  /** Position inside its tab: groups grow one after another. */
+  order: number;
+}
+
+const { group, order } = Astro.props;
+const { name, icon: GroupIcon, skills } = group;
+---
+
+<div class="group" style={`--order: ${order}`} data-group>
+  <svg class="cables" aria-hidden="true">
+    {
+      skills.map((_, row) => (
+        <g style={`--row: ${row}`} data-cable>
+          <path class="cable" pathLength="100" />
+          <path class="energy" pathLength="100" />
+          <circle r="4.5" />
+        </g>
+      ))
+    }
+    <circle class="port" r="5.5" data-port />
+  </svg>
+  <h3>
+    {name}
+    <span class="hub" data-hub><GroupIcon size={26} /></span>
+  </h3>
+  <ul>
+    {
+      skills.map((skill, row) => (
+        <li>
+          <button
+            type="button"
+            style={`--row: ${row}`}
+            aria-expanded="false"
+            aria-controls="skill-note"
+            data-skill
+            data-text={skill.text}
+            data-places={skill.places?.join('|')}
+          >
+            {'logo' in skill ? (
+              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path d={skill.logo} />
+              </svg>
+            ) : (
+              <skill.icon />
+            )}
+            {skill.name}
+          </button>
+        </li>
+      ))
+    }
+  </ul>
+</div>
+
+<style>
+  .group {
+    /* Each group starts after the one before. Its parts follow each other. */
+    --start: calc(0.15s + var(--order) * 0.1s);
+    --step: calc(var(--start) + var(--row, 0) * 0.07s);
+    --dim: color-mix(in oklab, var(--area) 45%, #2a2e3c);
+    --between: 0.75rem;
+    position: relative;
+    width: 100%;
+  }
+
+  h3 {
+    display: grid;
+    justify-items: center;
+    gap: 0.6rem;
+    font-size: 1rem;
+    font-weight: 600;
+    line-height: 1.2;
+    text-align: center;
+  }
+
+  .hub {
+    position: relative;
+    z-index: 0;
+    display: grid;
+    place-items: center;
+    width: 3.5rem;
+    height: 3.5rem;
+    color: var(--area);
+    filter: drop-shadow(0 0 0.5rem color-mix(in oklab, var(--area) 40%, transparent));
+    transition:
+      scale 0.5s var(--spring) var(--start),
+      opacity 0.3s var(--start);
+  }
+
+  /* Boxes with two corners cut: the edge, and the inside on top of it. */
+  .hub::before,
+  .hub::after,
+  button::before,
+  button::after {
+    --cut: 9px;
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: var(--edge, var(--area));
+    clip-path: polygon(
+      0 0,
+      calc(100% - var(--cut)) 0,
+      100% var(--cut),
+      100% 100%,
+      var(--cut) 100%,
+      0 calc(100% - var(--cut))
+    );
+  }
+
+  .hub::after,
+  button::after {
+    inset: 2px;
+    background: var(--inside, color-mix(in oklab, var(--area) 14%, #0d0f16));
+  }
+
+  button::before,
+  button::after {
+    transition: background-color 0.25s;
+  }
+
+  /* The script draws them between the boxes: see `cables.ts`. */
+  .cables {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    fill: none;
+    pointer-events: none;
+  }
+
+  .cable {
+    stroke: var(--dim);
+    stroke-width: 2.5;
+    stroke-dasharray: 100;
+    transition:
+      stroke 0.25s,
+      stroke-width 0.25s,
+      stroke-dashoffset 0.7s cubic-bezier(0.3, 0.7, 0.2, 1) var(--step);
+  }
+
+  circle {
+    fill: #0d0f16;
+    stroke: var(--dim);
+    stroke-width: 2.5;
+    transform-box: fill-box;
+    transform-origin: center;
+    transition:
+      fill 0.25s,
+      stroke 0.25s,
+      scale 0.4s var(--spring) calc(var(--step) + 0.35s);
+  }
+
+  .port {
+    fill: var(--area);
+    stroke: var(--area);
+    transition: scale 0.4s var(--spring) var(--start);
+  }
+
+  /* A light travels along each cable, now and then. */
+  .energy {
+    stroke: var(--area);
+    stroke-width: 4;
+    stroke-linecap: round;
+    stroke-dasharray: 7 200;
+    stroke-dashoffset: 8;
+    animation: travel 4.5s cubic-bezier(0.4, 0, 0.3, 1)
+      calc(1.2s + var(--order) * 0.9s + var(--row) * 0.45s) infinite;
+  }
+
+  @keyframes travel {
+    35%,
+    100% {
+      stroke-dashoffset: -101;
+    }
+  }
+
+  /* The cable of the chosen technology stays on, and its light does not rest. */
+  .lit .cable {
+    stroke: var(--area);
+    stroke-width: 3.5;
+  }
+
+  .lit circle {
+    fill: var(--area);
+    stroke: var(--area);
+  }
+
+  .lit .energy {
+    stroke: #ffffff;
+    animation: travel-lit 1.5s linear infinite;
+  }
+
+  @keyframes travel-lit {
+    to {
+      stroke-dashoffset: -101;
+    }
+  }
+
+  /* Two in each row. The one that is left over stays in the middle. */
+  ul {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 2rem var(--between);
+    margin-top: 2.25rem;
+  }
+
+  li {
+    width: calc((100% - var(--between)) / 2);
+  }
+
+  button {
+    --edge: #3b4157;
+    --inside: #171a24;
+    position: relative;
+    z-index: 0;
+    display: grid;
+    align-content: center;
+    justify-items: center;
+    gap: 0.45rem;
+    width: 100%;
+    height: 5rem;
+    padding: 0.25rem;
+    font-size: 0.82rem;
+    font-weight: 540;
+    line-height: 1.15;
+    transition:
+      color 0.25s,
+      filter 0.25s,
+      opacity 0.35s calc(var(--step) + 0.3s),
+      scale 0.5s var(--spring) calc(var(--step) + 0.3s);
+  }
+
+  button :global(svg) {
+    width: 1.6rem;
+    height: 1.6rem;
+    color: color-mix(in oklab, var(--area) 60%, #ffffff);
+    transition:
+      color 0.25s,
+      scale 0.35s var(--spring);
+  }
+
+  button:hover :global(svg) {
+    scale: 1.15;
+  }
+
+  button:hover {
+    --edge: var(--area);
+  }
+
+  button[aria-expanded='true'] {
+    --edge: var(--area);
+    --inside: var(--area);
+    color: #10121a;
+    filter: drop-shadow(0 0 0.6rem color-mix(in oklab, var(--area) 55%, transparent));
+  }
+
+  button[aria-expanded='true'] :global(svg) {
+    color: inherit;
+  }
+
+  /* Before growing: the group is off, the cables are not drawn and nothing hangs from them. */
+  :global(.waiting) .hub {
+    opacity: 0;
+    scale: 0.6;
+  }
+
+  :global(.waiting) .cable {
+    stroke-dashoffset: 100;
+  }
+
+  :global(.waiting) circle {
+    scale: 0;
+  }
+
+  :global(.waiting) .energy {
+    animation: none;
+  }
+
+  :global(.waiting) button {
+    opacity: 0;
+    scale: 0.85;
+  }
+
+  :global([data-effects='off']) .energy {
+    display: none;
+  }
+
+  @media (min-width: 46rem) {
+    .group {
+      --between: 1.5rem;
+      width: 14.5rem;
+    }
+
+    h3 {
+      font-size: 1.1rem;
+    }
+
+    button {
+      height: 5.25rem;
+      font-size: 0.95rem;
+    }
+  }
+</style>

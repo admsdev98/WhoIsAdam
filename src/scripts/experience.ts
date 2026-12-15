@@ -43,6 +43,7 @@ export function setupExperience() {
 
   const show = (next: number) => {
     current = next;
+    section.style.setProperty('--stop', String(current));
     jobs.forEach((job, index) => {
       job.classList.toggle('current', index === current);
       job.classList.toggle('past', index < current);

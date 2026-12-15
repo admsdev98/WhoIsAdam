@@ -1,38 +1,62 @@
 ---
-import SkillArea from '../components/SkillArea.astro';
+import MapPin from '@lucide/astro/icons/map-pin';
+import SkillGroup from '../components/SkillGroup.astro';
 import { areas } from '../data/stack';
 
-const toId = (index: number) => `skills-${index + 1}`;
+const toTabId = (index: number) => `skills-tab-${index + 1}`;
+const toPanelId = (index: number) => `skills-panel-${index + 1}`;
 ---
 
-<section class="stack" id="stack" style={`--group: ${areas[0].color}`} data-stack>
+<section class="stack" id="stack" style={`--area: ${areas[0].color}`} data-stack>
   <div class="wrap">
     <h2>Tecnologías que uso</h2>
-    <div class="roots">
+    <div class="tabs" role="tablist" aria-label="Tipos de tecnología">
       {
-        areas.map(({ name, shortName, color, shape, icon: AreaIcon }, index) => (
+        areas.map(({ name, shortName, color, icon: AreaIcon }, index) => (
           <button
             type="button"
-            class={shape}
-            style={`--area: ${color}`}
+            role="tab"
+            id={toTabId(index)}
+            aria-controls={toPanelId(index)}
+            aria-selected={index === 0 ? 'true' : 'false'}
             aria-label={name}
-            aria-expanded={index === 0}
-            aria-controls={toId(index)}
+            tabindex={index === 0 ? 0 : -1}
             data-color={color}
-            data-root
+            data-tab
           >
-            <span class="core">
-              <AreaIcon size={26} />
-            </span>
+            <AreaIcon size={20} />
             <span class="short">{shortName ?? name}</span>
             <span class="long">{name}</span>
           </button>
         ))
       }
+      <span class="tab-line" aria-hidden="true"></span>
     </div>
-    <div class="tree" data-tree>
-      {areas.map((area, index) => <SkillArea {area} {index} id={toId(index)} />)}
+    <div class="board" data-board>
+      {
+        areas.map(({ groups }, index) => (
+          <div
+            class:list={['panel', { open: index === 0 }]}
+            role="tabpanel"
+            id={toPanelId(index)}
+            aria-labelledby={toTabId(index)}
+            data-panel
+          >
+            {groups.map((group, order) => <SkillGroup {group} {order} />)}
+          </div>
+        ))
+      }
+      <div class="note" id="skill-note" role="status" data-note>
+        <p data-note-text></p>
+        <ul data-note-places>
+          <li><MapPin size={15} /><span></span></li>
+        </ul>
+      </div>
     </div>
+    <p class="hint">
+      <span class="with-mouse">Pasa el ratón por una tecnología para ver dónde la he usado. Haz clic para dejarla fija.</span>
+      <span class="with-finger">Toca una tecnología para ver dónde la he usado.</span>
+    </p>
   </div>
 </section>
 
@@ -42,183 +66,199 @@ const toId = (index: number) => `skills-${index + 1}`;
 </script>
 
 <style>
-  /* Registered, so the colour and the path can move from one area to the next. */
-  @property --group {
+  /* Registered as a colour, so everything fades together from one tab to another. */
+  @property --area {
     syntax: '<color>';
     inherits: true;
-    initial-value: #1fd0f0;
-  }
-
-  @property --chosen {
-    syntax: '<number>';
-    inherits: true;
-    initial-value: 0;
+    initial-value: #f5d90a;
   }
 
   .stack {
-    /* Always dark, as the skill screen of a game: the colours of each area shine on it. */
-    --grid: color-mix(in oklab, var(--group) 9%, transparent);
-    --drop: 1.75rem;
-    --line-width: 3px;
+    /* Always dark, as the skill screen of a game. */
+    --grid: color-mix(in oklab, var(--area) 7%, transparent);
     padding-block: clamp(2.5rem, 8svh, 6rem);
     color-scheme: dark;
     color: var(--ink);
     background:
       linear-gradient(var(--grid) 1px, transparent 1px) 0 0 / 100% 3.5rem,
       linear-gradient(90deg, var(--grid) 1px, transparent 1px) 50% 0 / 3.5rem 100%,
-      color-mix(in oklab, var(--group) 9%, #0c0e15);
-    transition:
-      --group 0.6s ease,
-      --chosen 0.6s cubic-bezier(0.3, 0.7, 0.2, 1);
+      color-mix(in oklab, var(--area) 7%, #0c0e15);
+    transition: --area 0.5s ease;
   }
 
   h2 {
-    margin-bottom: 1rem;
+    margin-bottom: 1.5rem;
     text-align: center;
   }
 
-  /* The title is the trunk: a line joins it with the four areas. */
-  .roots {
+  .tabs {
     position: relative;
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
-    padding-top: calc(var(--drop) * 2);
-    background: linear-gradient(#3b4157 0 0) 50% var(--drop) / 75% var(--line-width) no-repeat;
+    border-bottom: 2px solid #2f3448;
   }
 
-  .roots::before,
-  .roots::after,
-  button::before,
-  button::after {
-    content: '';
-    position: absolute;
-    background: var(--group);
-  }
-
-  .roots::before {
-    left: calc(50% - var(--line-width) / 2);
-    top: 0;
-    width: var(--line-width);
-    height: var(--drop);
-  }
-
-  /* The lit part: from the title to the open area. */
-  .roots::after {
-    --button: calc((var(--chosen) + 0.5) * 25%);
-    top: var(--drop);
-    left: calc(min(var(--button), 50%) - var(--line-width) / 2);
-    right: calc(100% - max(var(--button), 50%) - var(--line-width) / 2);
-    height: var(--line-width);
-  }
-
-  button {
-    position: relative;
-    display: grid;
-    justify-items: center;
-    align-content: start;
-    gap: 0.6rem;
-    padding-bottom: 0.6rem;
+  .tabs button {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.3rem;
+    min-height: 3.5rem;
+    padding: 0.5rem 0.25rem;
     font-size: 0.95rem;
-    font-weight: 600;
+    font-weight: 560;
     line-height: 1.2;
     color: var(--muted);
     transition: color 0.3s;
   }
 
-  button::before,
-  button::after {
-    left: calc(50% - var(--line-width) / 2);
-    width: var(--line-width);
-    height: var(--drop);
-    transition:
-      scale 0.35s cubic-bezier(0.3, 0.7, 0.2, 1),
-      background-color 0.35s;
+  .tabs [aria-selected='false']:hover {
+    color: var(--ink);
   }
 
-  button::before {
-    top: calc(var(--drop) * -1);
-    background: #3b4157;
-  }
-
-  button::after {
-    top: 100%;
-    background: var(--area);
-    transform-origin: top;
-    scale: 1 0;
-  }
-
-  .core {
-    position: relative;
-    z-index: 0;
-    display: grid;
-    place-items: center;
-    width: 3.5rem;
-    height: 3.5rem;
+  .tabs [aria-selected='true'] {
     color: var(--area);
-    transition:
-      color 0.3s,
-      filter 0.3s,
-      scale 0.45s var(--spring);
   }
 
-  .core::before,
-  .core::after {
-    content: '';
+  .tab-line {
     position: absolute;
-    inset: 0;
-    z-index: -1;
-    background: color-mix(in oklab, var(--area) 60%, #0d0f16);
-    clip-path: var(--shape);
-    transition: background-color 0.3s;
-  }
-
-  .core::after {
-    inset: 2px;
-    background: color-mix(in oklab, var(--area) 14%, #0d0f16);
-  }
-
-  button:hover {
-    color: var(--ink);
-  }
-
-  button:hover .core {
-    scale: 1.08;
-    filter: drop-shadow(0 0 0.6rem color-mix(in oklab, var(--area) 60%, transparent));
-  }
-
-  button:active .core {
-    scale: 0.94;
-  }
-
-  button[aria-expanded='true'] {
-    color: var(--ink);
-  }
-
-  button[aria-expanded='true']::before {
+    left: 0;
+    bottom: -2px;
+    width: 25%;
+    height: 3px;
     background: var(--area);
-  }
-
-  button[aria-expanded='true']::after {
-    scale: 1;
-  }
-
-  button[aria-expanded='true'] .core {
-    color: #10121a;
-    filter: drop-shadow(0 0 0.8rem color-mix(in oklab, var(--area) 65%, transparent));
-  }
-
-  button[aria-expanded='true'] .core::before,
-  button[aria-expanded='true'] .core::after {
-    background: var(--area);
+    box-shadow: 0 0 0.9rem var(--area);
+    translate: calc(var(--tab, 0) * 100%) 0;
+    transition: translate 0.5s cubic-bezier(0.2, 0.9, 0.25, 1);
   }
 
   .long {
     display: none;
   }
 
-  .tree {
+  .board {
     position: relative;
-    margin-top: var(--drop);
+    margin-top: 2rem;
+  }
+
+  .panel {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 2.5rem 1.25rem;
+    transition:
+      opacity 0.35s,
+      filter 0.35s;
+  }
+
+  /* Closed, it goes out of focus while the new one comes in. */
+  .panel:not(.open) {
+    position: absolute;
+    inset: 0 0 auto;
+    visibility: hidden;
+    opacity: 0;
+    filter: blur(12px);
+    transition:
+      opacity 0.25s,
+      filter 0.25s,
+      visibility 0s 0.25s;
+  }
+
+  /* A small note next to its technology. The mouse goes through it, to reach what is below. */
+  .note {
+    --arrow: 50%;
+    position: absolute;
+    z-index: 3;
+    left: 0;
+    top: 0;
+    visibility: hidden;
+    width: max-content;
+    max-width: min(17rem, 100%);
+    padding: 0.7rem 0.9rem;
+    border: 1px solid var(--area);
+    border-radius: 3px;
+    font-size: 0.95rem;
+    line-height: 1.35;
+    background: #171a24;
+    box-shadow: 0 0.6rem 1.6rem rgb(0 0 0 / 0.55);
+    transform-origin: var(--arrow) 0;
+    pointer-events: none;
+  }
+
+  .note.shown {
+    visibility: visible;
+  }
+
+  .note.above {
+    transform-origin: var(--arrow) 100%;
+  }
+
+  .note::before {
+    content: '';
+    position: absolute;
+    left: var(--arrow);
+    top: -6px;
+    width: 10px;
+    height: 10px;
+    border: 1px solid var(--area);
+    border-width: 1px 0 0 1px;
+    background: #171a24;
+    translate: -50% 0;
+    rotate: 45deg;
+  }
+
+  .note.above::before {
+    top: auto;
+    bottom: -6px;
+    rotate: 225deg;
+  }
+
+  .note ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.1rem 0.8rem;
+    margin-top: 0.35rem;
+  }
+
+  .note ul:empty {
+    display: none;
+  }
+
+  .note li {
+    display: flex;
+    align-items: center;
+    gap: 0.3rem;
+    font-weight: 560;
+    color: color-mix(in oklab, var(--area) 75%, #ffffff);
+  }
+
+  .hint {
+    max-width: none;
+    margin-top: 2.5rem;
+    font-size: 0.9rem;
+    text-align: center;
+    color: var(--muted);
+  }
+
+  .with-mouse {
+    display: none;
+  }
+
+  @media (hover: hover) {
+    .with-mouse {
+      display: inline;
+    }
+
+    .with-finger {
+      display: none;
+    }
+  }
+
+  /* On the narrowest phones, one group in each row. */
+  @media (max-width: 21.99rem) {
+    .panel {
+      grid-template-columns: minmax(0, 1fr);
+    }
   }
 
   @media (min-width: 40rem) {
@@ -229,21 +269,34 @@ const toId = (index: number) => `skills-${index + 1}`;
     .long {
       display: block;
     }
+
+    .tabs button {
+      flex-direction: row;
+      gap: 0.6rem;
+      font-size: 1.0625rem;
+    }
   }
 
-  @media (min-width: 64rem) {
-    button {
-      font-size: 1.2rem;
+  @media (min-width: 46rem) {
+    .panel {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 2.75rem 2.5rem;
+      /* Two and two, until the four groups fit in one row. */
+      width: min(100%, 34rem);
+      margin-inline: auto;
+    }
+  }
+
+  /* As tall as the fullest tab, so nothing moves when another one opens. */
+  @media (min-width: 70rem) {
+    .board {
+      min-height: 21.5rem;
     }
 
-    .core {
-      width: 4.25rem;
-      height: 4.25rem;
-    }
-
-    /* As tall as its longest area, so nothing moves below when another one opens. */
-    .tree {
-      min-height: 22rem;
+    .panel {
+      width: 100%;
     }
   }
 </style>

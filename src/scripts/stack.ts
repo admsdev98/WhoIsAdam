@@ -1,43 +1,66 @@
+import { drawCables } from './cables';
 import { hasEffects } from './preferences';
+import { setupSkillNote } from './skill-note';
 
 const RESIZE = { duration: 450, easing: 'cubic-bezier(0.2, 0.9, 0.25, 1)' };
+const ARROWS: Record<string, number> = { ArrowRight: 1, ArrowLeft: -1 };
 
-/** The four areas hang from the title. Opening one closes the one that was open. */
+/** Tabs with the technologies hanging from their groups. */
 export function setupStack() {
   const section = document.querySelector<HTMLElement>('[data-stack]');
-  const tree = section?.querySelector<HTMLElement>('[data-tree]');
-  if (!section || !tree) return;
-  const areas = [...section.querySelectorAll<HTMLElement>('[data-area]')];
-  const buttons = [...section.querySelectorAll<HTMLButtonElement>('[data-root]')];
+  const board = section?.querySelector<HTMLElement>('[data-board]');
+  if (!section || !board) return;
+  const tabs = [...section.querySelectorAll<HTMLButtonElement>('[data-tab]')];
+  const panels = [...section.querySelectorAll<HTMLElement>('[data-panel]')];
+  const note = setupSkillNote(board);
+
+  // The cables go from box to box, so they are drawn again when the boxes change their size.
+  const sizes = new ResizeObserver((entries) =>
+    entries.forEach(({ target }) => drawCables(target as HTMLElement)),
+  );
+  section.querySelectorAll('[data-group]').forEach((group) => sizes.observe(group));
 
   const open = (chosen: number) => {
-    const height = tree.offsetHeight;
-    section.style.setProperty('--group', buttons[chosen].dataset.color ?? '');
-    section.style.setProperty('--chosen', String(chosen));
-    buttons.forEach((button, index) => {
-      button.setAttribute('aria-expanded', String(index === chosen));
+    if (tabs[chosen].getAttribute('aria-selected') === 'true') return;
+    note.hide();
+    const height = board.offsetHeight;
+    section.style.setProperty('--area', tabs[chosen].dataset.color ?? '');
+    section.style.setProperty('--tab', String(chosen));
+    tabs.forEach((tab, index) => {
+      tab.setAttribute('aria-selected', String(index === chosen));
+      tab.tabIndex = index === chosen ? 0 : -1;
     });
-    areas.forEach((area, index) => {
-      area.classList.toggle('open', index === chosen);
-      area.classList.toggle('waiting', index !== chosen);
+    panels.forEach((panel, index) => {
+      panel.classList.toggle('open', index === chosen);
+      panel.classList.toggle('waiting', index !== chosen);
     });
     // What comes below moves along, instead of jumping.
-    if (hasEffects() && tree.offsetHeight !== height) {
-      tree.animate({ height: [`${height}px`, `${tree.offsetHeight}px`] }, RESIZE);
+    if (hasEffects() && board.offsetHeight !== height) {
+      board.animate({ height: [`${height}px`, `${board.offsetHeight}px`] }, RESIZE);
     }
   };
-  buttons.forEach((button, index) => button.addEventListener('click', () => open(index)));
+
+  tabs.forEach((tab, index) => {
+    tab.addEventListener('click', () => open(index));
+    tab.addEventListener('keydown', ({ key }) => {
+      const step = ARROWS[key];
+      if (!step) return;
+      const next = (index + step + tabs.length) % tabs.length;
+      open(next);
+      tabs[next].focus();
+    });
+  });
   if (!hasEffects()) return;
 
-  // The first area grows when it is seen for the first time.
-  areas.forEach((area) => area.classList.add('waiting'));
+  // The first tab grows when it is seen for the first time.
+  panels.forEach((panel) => panel.classList.add('waiting'));
   const observer = new IntersectionObserver(
     ([entry]) => {
       if (!entry.isIntersecting) return;
       observer.disconnect();
-      areas.find((area) => area.classList.contains('open'))?.classList.remove('waiting');
+      panels.find((panel) => panel.classList.contains('open'))?.classList.remove('waiting');
     },
     { rootMargin: '0px 0px -25% 0px' },
   );
-  observer.observe(tree);
+  observer.observe(board);
 }
