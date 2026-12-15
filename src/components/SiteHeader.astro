@@ -1,0 +1,38 @@
+---
+import Briefcase from '@lucide/astro/icons/briefcase';
+import House from '@lucide/astro/icons/house';
+import Layers from '@lucide/astro/icons/layers';
+import Mail from '@lucide/astro/icons/mail';
+import Moon from '@lucide/astro/icons/moon';
+import Newspaper from '@lucide/astro/icons/newspaper';
+import Sun from '@lucide/astro/icons/sun';
+
+const links = [
+  { id: 'home', label: 'Inicio', icon: House },
+  { id: 'stack', label: 'Tecnologías', icon: Layers },
+  { id: 'project', label: 'Proyectos', icon: Newspaper },
+  { id: 'experience', label: 'Experiencia', icon: Briefcase },
+  { id: 'contact', label: 'Contacto', icon: Mail },
+];
+---
+
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="#home">Adam Malti</a>
+    <nav aria-label="Secciones" data-nav>
+      <span class="marker" data-marker aria-hidden="true"></span>
+      {
+        links.map(({ id, label, icon: Icon }, index) => (
+          <a href={`#${id}`} aria-current={index === 0 ? 'true' : undefined}>
+            <Icon size={20} />
+            {label}
+          </a>
+        ))
+      }
+    </nav>
+    <button class="theme-toggle" type="button" data-theme-toggle aria-label="Cambiar tema">
+      <Sun size={20} class="sun" />
+      <Moon size={20} class="moon" />
+    </button>
+  </div>
+</header>

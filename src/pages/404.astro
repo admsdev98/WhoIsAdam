@@ -1,0 +1,27 @@
+---
+import Layout from '../layouts/Layout.astro';
+
+const home = import.meta.env.BASE_URL;
+---
+
+<Layout>
+  <main class="wrap">
+    <h1>Aquí no hay ningún contrato</h1>
+    <p class="muted">Esta página no existe. El tablón de anuncios está en la portada.</p>
+    <a class="button primary" href={home}>Volver al inicio</a>
+  </main>
+</Layout>
+
+<style>
+  main {
+    display: grid;
+    justify-items: start;
+    align-content: center;
+    gap: 1.5rem;
+    min-height: 100svh;
+  }
+
+  h1 {
+    font-size: clamp(2.2rem, 1.6rem + 2.6vw, 3.75rem);
+  }
+</style>

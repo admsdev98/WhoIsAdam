@@ -1,0 +1,287 @@
+---
+import { Image } from 'astro:assets';
+import ArrowUpRight from '@lucide/astro/icons/arrow-up-right';
+import article from '../assets/there-will-be-code/article.png';
+import issue from '../assets/there-will-be-code/issue.png';
+import phone from '../assets/there-will-be-code/phone.png';
+import subscribe from '../assets/there-will-be-code/subscribe.png';
+import tablet from '../assets/there-will-be-code/tablet.png';
+import { project } from '../data/project';
+
+const widths = [640, 1000, 1600];
+const sizes = '(min-width: 56rem) 48rem, 150vw';
+---
+
+<section class="project" id="project" data-showcase>
+  <div class="wrap stage" data-stage>
+    <div class="text">
+      <header>
+        <p class="kind">{project.kind}</p>
+        <h2>{project.name}</h2>
+        <a class="go" href={project.url}>{project.linkLabel} <ArrowUpRight size={18} /></a>
+      </header>
+      <ol class="captions">
+        {
+          project.captions.map(({ title, text }, index) => (
+            <li class:list={[{ current: index === 0 }]} data-caption>
+              <h3>{title}</h3>
+              <p>{text}</p>
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+    <div class="device">
+      <div class="screen">
+        <Image class="issue" src={issue} alt="Noticias de ThereWillBeCode por categorías" {widths} {sizes} />
+        <Image class="article" src={article} alt="Noticia completa con su fuente y los botones para guardar y compartir" {widths} {sizes} />
+        <Image class="subscribe" src={subscribe} alt="Suscripción por correo, gratis y sin cuenta" {widths} {sizes} />
+        <Image class="home" src={issue} alt="" {widths} {sizes} />
+      </div>
+      <div class="tablet">
+        <Image src={tablet} alt="ThereWillBeCode en una tablet" widths={[480, 820]} sizes="20rem" />
+      </div>
+      <div class="phone">
+        <Image src={phone} alt="ThereWillBeCode en un móvil" widths={[390, 780]} sizes="12rem" />
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  import { setupShowcase } from '../scripts/showcase';
+  setupShowcase();
+</script>
+
+<style>
+  .project {
+    --project-accent: #ff8a5c;
+    background: #0c0d0e;
+    color: #f3f4f5;
+  }
+
+  .stage,
+  .text {
+    display: grid;
+    gap: 1.5rem;
+  }
+
+  .kind {
+    color: #b4b8bc;
+  }
+
+  h2 {
+    font-size: clamp(2rem, 8.8vw, 2.4rem);
+    margin: 0.2rem 0 0.4rem;
+  }
+
+  .go {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    min-height: 2.75rem;
+    color: var(--project-accent);
+    font-weight: 600;
+    text-underline-offset: 0.25em;
+  }
+
+  /* Without scroll effects: one capture and all the texts. */
+  .captions {
+    display: grid;
+    gap: 1.5rem;
+  }
+
+  h3 {
+    font-size: clamp(1.35rem, 1.2rem + 0.8vw, 1.75rem);
+    margin-bottom: 0.5rem;
+  }
+
+  .captions p {
+    font-size: 1rem;
+    line-height: 1.5;
+    color: #c6cacd;
+    max-width: 36ch;
+  }
+
+  .screen {
+    position: relative;
+    aspect-ratio: 8 / 5;
+    overflow: hidden;
+    border-radius: 14px;
+    border: 1px solid #34373a;
+    container-type: size;
+  }
+
+  .screen :global(img) {
+    position: absolute;
+    inset: 0 auto auto 0;
+    width: 100%;
+    height: auto;
+    max-width: none;
+  }
+
+  .screen :global(.article),
+  .screen :global(.subscribe),
+  .screen :global(.home),
+  .tablet,
+  .phone {
+    display: none;
+  }
+
+  .pinned {
+    --issue: 0;
+    --article: 0;
+    --reading: 0;
+    --zoom: 0;
+    --zoom-shift: -44%;
+    --subscribe: 0;
+    --home: 0;
+    --devices: 0;
+    height: 700svh;
+    padding-block: 0;
+  }
+
+  .pinned .stage {
+    position: sticky;
+    top: 0;
+    height: 100svh;
+    padding-block: calc(var(--nav-height) + 1rem);
+    align-content: center;
+  }
+
+  .pinned .captions {
+    gap: 0;
+  }
+
+  .pinned .captions li {
+    grid-area: 1 / 1;
+    opacity: 0;
+    translate: 0 1.5rem;
+    transition:
+      opacity 0.3s,
+      translate 0.45s cubic-bezier(0.2, 0.9, 0.25, 1);
+  }
+
+  .pinned .captions .past {
+    translate: 0 -1.5rem;
+  }
+
+  .pinned .captions .current {
+    opacity: 1;
+    translate: 0 0;
+  }
+
+  .pinned .device {
+    position: relative;
+  }
+
+  .pinned .screen {
+    aspect-ratio: auto;
+    /* What the text above leaves free. */
+    height: min(44svh, 100vw, 100svh - 2 * var(--nav-height) - 22.5rem);
+  }
+
+  .pinned .screen :global(img) {
+    display: block;
+    width: 150%;
+  }
+
+  .pinned .screen :global(.issue) {
+    translate: 0 calc(var(--issue) * (100cqh - 100%));
+  }
+
+  /* The zoom looks for the buttons that save and share the story. */
+  .pinned .screen :global(.article) {
+    opacity: var(--article);
+    transform-origin: 80.6% 59.6%;
+    translate: calc(var(--zoom) * var(--zoom-shift))
+      calc(
+        (1 - var(--article)) * 4rem + var(--reading) * (50cqh - 47%) + var(--zoom) * -12.6%
+      );
+    scale: calc(1 + var(--zoom) * 1.1);
+  }
+
+  .pinned .screen :global(.subscribe) {
+    opacity: var(--subscribe);
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .pinned .screen :global(.home) {
+    opacity: var(--home);
+  }
+
+  .pinned .screen {
+    scale: calc(1 - var(--devices) * 0.12);
+    transform-origin: 0 40%;
+  }
+
+  .pinned .tablet,
+  .pinned .phone {
+    display: block;
+    position: absolute;
+    overflow: hidden;
+    border: 6px solid #2a2d30;
+    opacity: min(1, var(--devices) * 3);
+    box-shadow: 0 1.2rem 2.5rem rgb(0 0 0 / 0.45);
+  }
+
+  .pinned .tablet {
+    right: 13%;
+    bottom: -4%;
+    height: 74%;
+    aspect-ratio: 820 / 1120;
+    border-radius: 1.1rem;
+    translate: 0 calc((1 - var(--devices)) * 45%);
+  }
+
+  .pinned .phone {
+    right: 0;
+    bottom: -8%;
+    height: 60%;
+    aspect-ratio: 780 / 1688;
+    border-width: 5px;
+    border-radius: 1.4rem;
+    translate: 0 calc((1 - var(--devices)) * 90%);
+  }
+
+  .tablet :global(img),
+  .phone :global(img) {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: top;
+  }
+
+  @media (min-width: 56rem) {
+    .stage {
+      grid-template-columns: 23rem minmax(0, 1fr);
+      align-items: center;
+      gap: 3.5rem;
+    }
+
+    .text {
+      gap: 2.25rem;
+    }
+
+    .captions p {
+      font-size: 1.0625rem;
+    }
+
+    .pinned .screen {
+      height: auto;
+      aspect-ratio: 8 / 6;
+    }
+
+    .pinned .device {
+      --zoom-shift: -28%;
+      width: min(100%, (100svh - 2 * var(--nav-height) - 2rem) * 8 / 6);
+    }
+
+    .pinned .screen :global(img:not(.subscribe)) {
+      width: 112%;
+    }
+  }
+</style>

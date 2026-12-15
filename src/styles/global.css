@@ -1,0 +1,303 @@
+:root {
+  color-scheme: light;
+  --bg: light-dark(#f4f5f8, #101218);
+  --surface: light-dark(#e6e8f0, #1a1d27);
+  --raised: light-dark(#ffffff, #262a37);
+  --ink: light-dark(#14161f, #eceef5);
+  --muted: light-dark(#555b6e, #a6acbe);
+  --line: light-dark(#d1d5e1, #343948);
+  /* For text and lines. Yellow is only readable on dark, so light uses indigo. */
+  --accent: light-dark(#4338ca, #f5e11c);
+  /* For filled areas, always with dark text on top. */
+  --signal: #f5e11c;
+  --on-signal: #14161f;
+  --spring: linear(0, 0.36 12%, 0.84 25%, 1.09 37%, 1.12 43%, 1.02 60%, 0.99 72%, 1);
+  --nav-height: 4rem;
+  --sun: 0;
+  --moon: 1;
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --sun: 1;
+  --moon: 0;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: var(--nav-height);
+}
+
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: 'Archivo Variable', system-ui, sans-serif;
+  font-size: 1.125rem;
+  line-height: 1.55;
+  padding-bottom: var(--nav-height);
+}
+
+h1,
+h2,
+h3 {
+  font-weight: 640;
+  line-height: 1.1;
+  font-stretch: 118%;
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+}
+
+h2 {
+  font-size: clamp(2rem, 1.5rem + 2.2vw, 3.25rem);
+  margin-bottom: 1.5rem;
+}
+
+h3 {
+  font-size: 1.5rem;
+}
+
+p {
+  max-width: 56ch;
+  text-wrap: pretty;
+}
+
+a,
+button {
+  color: inherit;
+  font: inherit;
+}
+
+button {
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
+ul,
+ol {
+  list-style: none;
+}
+
+:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
+}
+
+.wrap {
+  width: min(100% - 2.5rem, 70rem);
+  margin-inline: auto;
+}
+
+.muted {
+  color: var(--muted);
+}
+
+main > section {
+  padding-block: clamp(4rem, 9vw, 7.5rem);
+}
+
+/* Header and navigation */
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  background: var(--bg);
+}
+
+.site-header .wrap {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: var(--nav-height);
+}
+
+.brand {
+  font-weight: 640;
+  text-decoration: none;
+  padding-block: 0.6rem;
+}
+
+nav {
+  position: fixed;
+  inset: auto 0 0;
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  height: var(--nav-height);
+  background: var(--raised);
+  border-top: 1px solid var(--line);
+}
+
+nav a {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 0.15rem;
+  font-size: 0.75rem;
+  color: var(--muted);
+  text-decoration: none;
+  transition: color 0.2s;
+}
+
+nav a[aria-current],
+nav a:hover {
+  color: var(--accent);
+}
+
+.marker {
+  position: absolute;
+  left: 0;
+  top: -1px;
+  height: 3px;
+  background: var(--accent);
+  transition:
+    translate 0.35s var(--spring),
+    width 0.35s var(--spring);
+}
+
+.theme-toggle {
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 50%;
+}
+
+.theme-toggle svg {
+  grid-area: 1 / 1;
+  transition:
+    rotate 0.35s var(--spring),
+    scale 0.35s var(--spring);
+}
+
+.theme-toggle .sun {
+  scale: var(--sun);
+  rotate: calc(var(--moon) * -90deg);
+}
+
+.theme-toggle .moon {
+  scale: var(--moon);
+  rotate: calc(var(--sun) * 90deg);
+}
+
+/* Buttons */
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 2rem;
+}
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  min-height: 3rem;
+  padding: 0.6rem 1.25rem;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  font-weight: 560;
+  text-decoration: none;
+  transition:
+    scale 0.4s var(--spring),
+    border-color 0.2s;
+}
+
+.button:hover {
+  border-color: currentColor;
+}
+
+.button:active {
+  scale: 1.03 0.9;
+  transition-duration: 0.08s;
+}
+
+.button.primary {
+  background: var(--signal);
+  border-color: var(--signal);
+  color: var(--on-signal);
+}
+
+.go:hover svg,
+.go:focus-visible svg {
+  animation: take-off 0.4s ease-out forwards;
+}
+
+@keyframes take-off {
+  35% {
+    transform: translate(-4px, 4px);
+  }
+  100% {
+    transform: translate(3px, -3px);
+  }
+}
+
+/* View transitions */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 0.22s;
+}
+
+.theme-changing::view-transition-old(root),
+.theme-changing::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+@media (max-width: 22rem) {
+  nav a {
+    font-size: 0.65rem;
+  }
+}
+
+@media (min-width: 56rem) {
+  body {
+    padding-bottom: 0;
+  }
+
+  nav {
+    position: relative;
+    inset: auto;
+    display: flex;
+    gap: 0.25rem;
+    height: auto;
+    background: none;
+    border: 0;
+  }
+
+  nav a {
+    padding: 0.6rem 0.95rem;
+    font-size: 1rem;
+  }
+
+  nav a svg {
+    display: none;
+  }
+
+  .marker {
+    top: auto;
+    bottom: 0.25rem;
+    height: 2px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}

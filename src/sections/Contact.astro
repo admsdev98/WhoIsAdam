@@ -1,0 +1,154 @@
+---
+import ArrowUpRight from '@lucide/astro/icons/arrow-up-right';
+import Check from '@lucide/astro/icons/check';
+import Copy from '@lucide/astro/icons/copy';
+import FlapCard from '../components/FlapCard.astro';
+import { contactRows } from '../data/contact';
+import { profile } from '../data/profile';
+---
+
+<section class="contact" id="contact">
+  <div class="wrap">
+    <h2>Contacto</h2>
+    <div class="board" data-board>
+      {
+        contactRows.map(({ label, text, url, letters }, index) => (
+          <div class="row">
+            <a href={url} aria-label={`${label}: ${text}`} data-row>
+              <span class="label" data-label>{label}</span>
+              <span class="letters" aria-hidden="true">
+                {letters.map((letter) => (
+                  <FlapCard value={letter} />
+                ))}
+              </span>
+            </a>
+            {index === 0 ? (
+              <button type="button" aria-label="Copiar el correo" data-copy={profile.email}>
+                <Copy size={22} />
+                <Check size={22} />
+              </button>
+            ) : (
+              <a class="open" href={url} tabindex="-1" aria-hidden="true">
+                <ArrowUpRight size={24} />
+              </a>
+            )}
+          </div>
+        ))
+      }
+      <p class="sr-only" role="status" data-status></p>
+    </div>
+  </div>
+</section>
+
+<script>
+  import { setupBoard } from '../scripts/board';
+  setupBoard();
+</script>
+
+<style>
+  section.contact {
+    display: grid;
+    align-content: center;
+    min-height: calc(100svh - var(--nav-height));
+    padding-block: 3rem;
+    background: light-dark(#f5e11c, #1a1d27);
+    color: light-dark(#14161f, #eceef5);
+    --accent: currentColor;
+  }
+
+  .board {
+    /* 18 letters and the button take the whole width. */
+    --column: min((100vw - 2.5rem) / 18, 3.6rem);
+    --flap: calc(var(--column) * 1.5);
+    --flap-gap: 0.5px;
+    --flap-top: light-dark(#14161f, #0c0d12);
+    --flap-bottom: light-dark(#1f222e, #141620);
+    display: grid;
+    gap: clamp(1.5rem, 4svh, 2.5rem);
+    margin-top: clamp(1.5rem, 5svh, 3rem);
+  }
+
+  .row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    justify-content: space-between;
+  }
+
+  .row > a:first-child {
+    text-decoration: none;
+    border-radius: 6px;
+  }
+
+  .label {
+    display: block;
+    margin-bottom: 0.5rem;
+    font-weight: 560;
+  }
+
+  .letters {
+    display: grid;
+    grid-template-columns: repeat(18, calc(var(--column) * 0.92));
+    gap: calc(var(--column) * 0.08);
+    font-size: calc(var(--column) * 0.82);
+    color: #f5e11c;
+    transition: translate 0.35s var(--spring);
+  }
+
+  a:hover .letters {
+    translate: 0 -3px;
+  }
+
+  button,
+  .open {
+    display: grid;
+    place-items: center;
+    width: 3rem;
+    height: 3rem;
+    border-radius: 50%;
+    transition:
+      background-color 0.2s,
+      scale 0.35s var(--spring);
+  }
+
+  button :global(svg) {
+    grid-area: 1 / 1;
+    transition: scale 0.35s var(--spring);
+  }
+
+  button:not(.done) :global(svg:last-child),
+  button.done :global(svg:first-child) {
+    scale: 0;
+  }
+
+  button:hover,
+  .open:hover {
+    background: light-dark(rgb(0 0 0 / 0.1), rgb(255 255 255 / 0.14));
+  }
+
+  button:active {
+    scale: 0.9;
+  }
+
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  /* The label and its button share a line, so the board keeps the width. */
+  @media (max-width: 69.99rem) {
+    .row {
+      position: relative;
+    }
+
+    button,
+    .open {
+      position: absolute;
+      top: -0.75rem;
+      right: 0;
+    }
+  }
+</style>

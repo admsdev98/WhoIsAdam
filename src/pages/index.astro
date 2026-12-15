@@ -1,0 +1,28 @@
+---
+import SiteHeader from '../components/SiteHeader.astro';
+import Layout from '../layouts/Layout.astro';
+import Contact from '../sections/Contact.astro';
+import Experience from '../sections/Experience.astro';
+import Hero from '../sections/Hero.astro';
+import Project from '../sections/Project.astro';
+import Stack from '../sections/Stack.astro';
+---
+
+<Layout>
+  <SiteHeader />
+  <main>
+    <Hero />
+    <Stack />
+    <Project />
+    <Experience />
+    <Contact />
+  </main>
+</Layout>
+
+<script>
+  import { setupNavigation } from '../scripts/page';
+  import { setupTheme } from '../scripts/theme';
+
+  setupTheme();
+  setupNavigation();
+</script>

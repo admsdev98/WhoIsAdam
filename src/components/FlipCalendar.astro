@@ -1,0 +1,43 @@
+---
+import FlapCard from './FlapCard.astro';
+
+interface Props {
+  month: string;
+  year: string;
+}
+
+const { month, year } = Astro.props;
+---
+
+<div class="calendar" aria-hidden="true">
+  <div class="month"><FlapCard id="month" value={month} /></div>
+  <div class="year"><FlapCard id="year" value={year} /></div>
+</div>
+
+<style>
+  .calendar {
+    /* Both cards and their gap are 26.75 units wide. */
+    --unit: min(1rem, 2.2vw, 1.7svh);
+    --flap: calc(var(--unit) * 10);
+    --flap-top: light-dark(#171923, #2a2e3c);
+    --flap-bottom: light-dark(#20232f, #333848);
+    display: flex;
+    gap: calc(var(--unit) * 0.75);
+    font-size: calc(var(--unit) * 5);
+    color: #ffffff;
+  }
+
+  @media (min-width: 40rem) {
+    .calendar {
+      --unit: min(1rem, 1.7svh);
+    }
+  }
+
+  .month {
+    width: calc(var(--unit) * 12);
+  }
+
+  .year {
+    width: calc(var(--unit) * 14);
+  }
+</style>

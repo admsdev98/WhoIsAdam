@@ -1,0 +1,239 @@
+---
+import CalendarDays from '@lucide/astro/icons/calendar-days';
+import ScrollText from '@lucide/astro/icons/scroll-text';
+import FlipCalendar from '../components/FlipCalendar.astro';
+import { jobs } from '../data/experience';
+import { formatMonth, toMonth } from '../scripts/calendar';
+
+const label = (date: string) => {
+  const { name, year } = formatMonth(toMonth(date));
+  return `${name} ${year}`;
+};
+const first = formatMonth(toMonth(jobs[0].start));
+---
+
+<section class="experience" id="experience" data-experience>
+  <div class="wrap stage" data-stage>
+    <div class="head">
+      <h2>Experiencia</h2>
+      <div class="jumps" role="group" aria-label="Ir a un puesto">
+        {
+          jobs.map((job) => (
+            <button type="button" data-jump>
+              {job.company}
+            </button>
+          ))
+        }
+      </div>
+    </div>
+
+    <div class="row">
+      <div class="calendar-slot"><FlipCalendar month={first.short} year={first.year} /></div>
+      <div class="jobs">
+        {
+          jobs.map((job, index) => (
+            <article
+              class:list={['job', { current: index === 0 }]}
+              data-job
+              data-start={job.start}
+              data-end={job.end}
+            >
+              <h3>{job.role}</h3>
+              <p class="company">{job.company}</p>
+              <div class="details">
+                <p>
+                  <CalendarDays size={18} />
+                  {label(job.start)} – {job.end ? label(job.end) : 'Actualidad'}
+                </p>
+                {/* The nod to The Witcher: every job is a contract. */}
+                <p>
+                  <ScrollText size={18} />
+                  Contrato {job.end ? 'completado' : 'en curso'}
+                </p>
+              </div>
+              <p class="focus">{job.focus}</p>
+              <ul>
+                {job.highlights.map((highlight) => (
+                  <li>{highlight}</li>
+                ))}
+              </ul>
+            </article>
+          ))
+        }
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  import { setupExperience } from '../scripts/experience';
+  setupExperience();
+</script>
+
+<style>
+  .jumps,
+  .calendar-slot {
+    display: none;
+  }
+
+  .jobs {
+    display: grid;
+    gap: 3rem;
+  }
+
+  h3 {
+    font-size: clamp(1.7rem, 1.3rem + 1.8vw, 2.5rem);
+  }
+
+  .company {
+    margin-top: 0.5rem;
+    font-size: 1.2rem;
+    font-weight: 580;
+    color: var(--accent);
+  }
+
+  .details {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.2rem 1.5rem;
+    margin-top: 0.3rem;
+    font-size: 1rem;
+    color: var(--muted);
+  }
+
+  .details p {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .details :global(svg) {
+    flex-shrink: 0;
+  }
+
+  .focus {
+    margin: 0.9rem 0 0.7rem;
+    font-size: clamp(1.15rem, 1.05rem + 0.5vw, 1.45rem);
+    font-weight: 560;
+    line-height: 1.3;
+    letter-spacing: -0.01em;
+  }
+
+  ul {
+    display: grid;
+    gap: 0.4rem;
+  }
+
+  li {
+    position: relative;
+    max-width: 58ch;
+    padding-left: 1.3rem;
+    font-size: 1rem;
+    line-height: 1.35;
+  }
+
+  li::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0.45em;
+    width: 0.5rem;
+    height: 0.5rem;
+    border-radius: 2px;
+    background: var(--accent);
+  }
+
+  .pinned {
+    height: 400svh;
+    padding-block: 0;
+  }
+
+  .pinned .stage {
+    position: sticky;
+    top: 0;
+    height: 100svh;
+    padding-block: calc(var(--nav-height) + 0.75rem);
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-content: center;
+    gap: clamp(1rem, 4svh, 3.5rem);
+  }
+
+  .pinned h2 {
+    margin-bottom: 0.75rem;
+  }
+
+  .pinned .jumps {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 1.5rem;
+  }
+
+  .jumps button {
+    min-height: 2.75rem;
+    color: var(--muted);
+    border-bottom: 2px solid transparent;
+    transition:
+      color 0.2s,
+      border-color 0.2s;
+  }
+
+  .jumps button:hover,
+  .jumps [aria-current] {
+    color: var(--accent);
+  }
+
+  .jumps [aria-current] {
+    border-color: currentColor;
+  }
+
+  .pinned .row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: clamp(1.1rem, 3svh, 2rem);
+  }
+
+  .pinned .calendar-slot {
+    display: block;
+  }
+
+  .pinned .jobs {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+
+  .pinned .job {
+    grid-area: 1 / 1;
+    opacity: 0;
+    translate: 0 2rem;
+    transition:
+      opacity 0.3s,
+      translate 0.5s cubic-bezier(0.2, 0.9, 0.25, 1);
+  }
+
+  .pinned .past {
+    translate: 0 -2rem;
+  }
+
+  .pinned .current {
+    opacity: 1;
+    translate: 0 0;
+  }
+
+  @media (min-width: 56rem) {
+    .pinned .head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+    }
+
+    .pinned .row {
+      grid-template-columns: auto minmax(0, 1fr);
+      gap: 4rem;
+    }
+
+    li {
+      font-size: 1.15rem;
+    }
+  }
+</style>

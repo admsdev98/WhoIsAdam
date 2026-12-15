@@ -1,0 +1,84 @@
+---
+interface Props {
+  value: string;
+  id?: string;
+}
+
+const { value, id } = Astro.props;
+const halves = ['top', 'bottom', 'falling', 'landing'];
+---
+
+<span class="card" data-flap={id}>
+  {
+    halves.map((half) => (
+      <span class={`half ${half}`}>
+        <span>{value}</span>
+      </span>
+    ))
+  }
+</span>
+
+<style>
+  /* Whoever uses the card sets its width, its height (--flap) and its colours. */
+  .card {
+    position: relative;
+    display: block;
+    height: var(--flap);
+    /* Dark behind the cut. A light line would look like crossed-out text. */
+    background: #07080c;
+    border-radius: calc(var(--flap) * 0.09);
+    perspective: calc(var(--flap) * 3.2);
+    font-weight: 680;
+    letter-spacing: -0.03em;
+  }
+
+  .half {
+    position: absolute;
+    inset-inline: 0;
+    height: calc(50% - var(--flap-gap, 1px));
+    overflow: hidden;
+    background: var(--flap-top);
+    backface-visibility: hidden;
+  }
+
+  .half > span {
+    position: absolute;
+    inset-inline: 0;
+    display: grid;
+    place-items: center;
+    height: var(--flap);
+    font-variant-numeric: tabular-nums;
+    line-height: 1;
+  }
+
+  .top,
+  .falling {
+    top: 0;
+    border-radius: calc(var(--flap) * 0.09) calc(var(--flap) * 0.09) 0 0;
+    transform-origin: bottom;
+  }
+
+  .bottom,
+  .landing {
+    bottom: 0;
+    border-radius: 0 0 calc(var(--flap) * 0.09) calc(var(--flap) * 0.09);
+    background: var(--flap-bottom);
+    transform-origin: top;
+  }
+
+  .top > span,
+  .falling > span {
+    top: 0;
+  }
+
+  .bottom > span,
+  .landing > span {
+    bottom: 0;
+  }
+
+  .falling,
+  .landing {
+    visibility: hidden;
+    z-index: 1;
+  }
+</style>

@@ -1,0 +1,184 @@
+---
+import { layers } from '../data/stack';
+---
+
+<section class="stack" id="stack" data-stack>
+  <div class="wrap stage" data-stage>
+    <h2>Tecnologías que uso</h2>
+    <div class="groups">
+      {
+        layers.map((layer, index) => (
+          <button
+            type="button"
+            aria-current={index === 0 ? 'true' : undefined}
+            data-group
+            data-color={layer.color}
+            data-logos={JSON.stringify(layer.technologies.map(({ logo }) => logo))}
+          >
+            <strong>{layer.name}</strong>
+            <span>{layer.technologies.map(({ name }) => name).join(', ')}</span>
+          </button>
+        ))
+      }
+    </div>
+    <canvas aria-hidden="true"></canvas>
+  </div>
+</section>
+
+<script>
+  import { setupStack } from '../scripts/stack';
+  setupStack();
+</script>
+
+<style>
+  /* Registered as a colour so the background can fade from one group to the next. */
+  @property --group {
+    syntax: '<color>';
+    inherits: true;
+    initial-value: #12b5d8;
+  }
+
+  .stack {
+    background: color-mix(in oklab, var(--group) 15%, var(--bg));
+    transition: --group 1.2s ease;
+  }
+
+  canvas {
+    display: none;
+  }
+
+  .groups {
+    display: grid;
+    gap: 1.5rem;
+  }
+
+  button {
+    display: grid;
+    gap: 0.2rem;
+    text-align: left;
+    cursor: default;
+  }
+
+  strong {
+    font-size: 1.35rem;
+    font-weight: 640;
+    font-stretch: 112%;
+    letter-spacing: -0.015em;
+  }
+
+  .pinned {
+    height: 560svh;
+    padding-block: 0;
+  }
+
+  .pinned .stage {
+    position: sticky;
+    top: 0;
+    height: 100svh;
+    padding-block: calc(var(--nav-height) + 1.5rem);
+    display: grid;
+    grid-template: auto auto minmax(13rem, 1fr) / minmax(0, 1fr);
+    gap: 1rem;
+  }
+
+  .pinned h2 {
+    margin: 0;
+  }
+
+  .pinned canvas {
+    display: block;
+    /* Out of the flow: its own size must not stretch the rows. */
+    position: absolute;
+    inset: 0;
+    grid-area: 3 / 1 / 4 / 2;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    transition: opacity 0.9s;
+  }
+
+  .pinned canvas.ready {
+    opacity: 1;
+  }
+
+  .pinned button {
+    cursor: pointer;
+    transition:
+      opacity 0.6s ease,
+      translate 0.9s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+
+  /* On phones only the lit group is written. The pile shows where it is. */
+  @media (max-width: 55.99rem) {
+    .pinned .groups {
+      gap: 0;
+    }
+
+    .pinned button {
+      grid-area: 1 / 1;
+      align-content: start;
+    }
+
+    .pinned button:not([aria-current]) {
+      opacity: 0;
+      translate: 0 0.75rem;
+      pointer-events: none;
+    }
+
+    .pinned button.past {
+      translate: 0 -0.75rem;
+    }
+  }
+
+  @media (min-width: 56rem) {
+    .pinned .stage {
+      grid-template: auto minmax(0, 36rem) / minmax(0, 4fr) minmax(0, 6fr);
+      align-content: center;
+      gap: clamp(0.75rem, 2.5svh, 1.5rem) 3rem;
+      padding-block: calc(var(--nav-height) + clamp(1rem, 4svh, 2.5rem)) 1.5rem;
+    }
+
+    .pinned h2 {
+      grid-column: 1 / -1;
+    }
+
+    .pinned canvas {
+      grid-area: 2 / 2 / 3 / 3;
+    }
+
+    .pinned .groups {
+      align-content: center;
+      gap: clamp(0.9rem, 2.6svh, 1.75rem);
+    }
+
+    .pinned button {
+      position: relative;
+      opacity: 0.7;
+    }
+
+    .pinned button::before {
+      content: '';
+      position: absolute;
+      left: -1.25rem;
+      inset-block: 0.2rem;
+      width: 4px;
+      border-radius: 2px;
+      background: var(--group);
+      scale: 1 0;
+      transition: scale 0.7s cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+
+    .pinned button:hover,
+    .pinned button[aria-current] {
+      opacity: 1;
+    }
+
+    .pinned button[aria-current] {
+      translate: 1.25rem 0;
+    }
+
+    .pinned button[aria-current]::before {
+      scale: 1;
+    }
+  }
+</style>
