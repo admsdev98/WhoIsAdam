@@ -1,0 +1,243 @@
+---
+import Plane from '@lucide/astro/icons/plane';
+import type { Job } from '../data/experience';
+import { formatMonth, toMonth } from '../scripts/calendar';
+
+interface Props {
+  job: Job;
+  isFirst: boolean;
+}
+
+const { job, isFirst } = Astro.props;
+const toDate = (date: string) => {
+  const { short, year } = formatMonth(toMonth(date));
+  return `${short} ${year}`;
+};
+---
+
+{/* Each job is a boarding pass: the trip ends at the departures board of the contact section. */}
+<article class:list={['job', { current: isFirst }]} data-job data-start={job.start}>
+  <div class="pass">
+    <div class="main">
+      <p class="company">{job.company}</p>
+      <h3>{job.role}</h3>
+      <p class="summary">{job.summary}</p>
+      <h4>{job.end ? 'Qué hacía' : 'Qué hago'}</h4>
+      <ul>
+        {job.tasks.map((task) => <li>{task}</li>)}
+      </ul>
+    </div>
+    <div class="stub">
+      <dl>
+        <div>
+          <dt>Salida</dt>
+          <dd>{toDate(job.start)}</dd>
+        </div>
+        <span class="route"><Plane size={18} /></span>
+        <div>
+          <dt>Llegada</dt>
+          <dd>{job.end ? toDate(job.end) : 'En vuelo'}</dd>
+        </div>
+      </dl>
+      <span class="barcode"></span>
+    </div>
+  </div>
+</article>
+
+<style>
+  .job {
+    filter: drop-shadow(0 0.6rem 1.4rem light-dark(rgb(20 22 31 / 0.1), rgb(0 0 0 / 0.4)));
+  }
+
+  /* Two bites on the line where the pass is torn. */
+  .pass {
+    --bite: 0.65rem;
+    --tear: 5.5rem;
+    display: grid;
+    border-radius: 14px;
+    background: var(--raised);
+    mask:
+      radial-gradient(circle var(--bite) at 0 var(--tear), transparent 96%, #000),
+      radial-gradient(circle var(--bite) at 100% var(--tear), transparent 96%, #000);
+    mask-composite: intersect;
+  }
+
+  .main {
+    padding: 1.25rem;
+  }
+
+  .stub {
+    display: grid;
+    align-content: center;
+    gap: 0.5rem;
+    order: -1;
+    height: var(--tear);
+    padding: 0.75rem 1.25rem;
+    border-bottom: 2px dashed var(--line);
+  }
+
+  dl {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.9rem;
+  }
+
+  dt {
+    font-size: 0.9rem;
+    line-height: 1.3;
+    color: var(--muted);
+  }
+
+  dd {
+    font-size: 1.2rem;
+    font-weight: 660;
+    line-height: 1.2;
+    white-space: nowrap;
+  }
+
+  /* A dotted route with the plane in the middle. */
+  .route {
+    display: grid;
+    flex: 1;
+    place-items: center;
+    color: var(--accent);
+    background: radial-gradient(circle, var(--line) 1.5px, transparent 2px) center / 8px 4px repeat-x;
+  }
+
+  .route :global(svg) {
+    box-sizing: content-box;
+    padding-inline: 0.4rem;
+    rotate: 45deg;
+    background: var(--raised);
+  }
+
+  .barcode {
+    display: none;
+  }
+
+  .company {
+    font-size: 1.1rem;
+    font-weight: 580;
+    color: var(--accent);
+  }
+
+  h3 {
+    margin-top: 0.15rem;
+    font-size: clamp(1.5rem, 1.2rem + 1.2vw, 2.1rem);
+  }
+
+  .summary {
+    margin-top: 0.75rem;
+    font-size: clamp(1.0625rem, 1rem + 0.3vw, 1.2rem);
+    line-height: 1.4;
+  }
+
+  h4 {
+    margin: 1.1rem 0 0.4rem;
+    font-size: 1rem;
+    font-weight: 640;
+  }
+
+  ul {
+    display: grid;
+    gap: 0.35rem;
+    font-size: 1rem;
+    line-height: 1.4;
+  }
+
+  li {
+    position: relative;
+    padding-left: 1.3rem;
+  }
+
+  li::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0.45em;
+    width: 0.5rem;
+    height: 0.5rem;
+    border-radius: 2px;
+    background: var(--accent);
+  }
+
+  /* Fixed on screen, each pass gives way to the next one. */
+  :global(.pinned) .job {
+    display: grid;
+    grid-area: 1 / 1;
+    opacity: 0;
+    translate: 3rem 0;
+    rotate: 1.5deg;
+    transition:
+      opacity 0.3s,
+      translate 0.6s cubic-bezier(0.2, 0.9, 0.25, 1),
+      rotate 0.6s cubic-bezier(0.2, 0.9, 0.25, 1);
+  }
+
+  :global(.pinned) .past {
+    translate: -3rem 0;
+    rotate: -1.5deg;
+  }
+
+  :global(.pinned) .current {
+    opacity: 1;
+    translate: 0 0;
+    rotate: 0deg;
+  }
+
+  @media (min-width: 56rem) {
+    .pass {
+      --tear: calc(100% - 11rem);
+      grid-template-columns: minmax(0, 1fr) 11rem;
+      mask:
+        radial-gradient(circle var(--bite) at var(--tear) 0, transparent 96%, #000),
+        radial-gradient(circle var(--bite) at var(--tear) 100%, transparent 96%, #000);
+      mask-composite: intersect;
+    }
+
+    .main {
+      padding: 1.5rem 1.75rem;
+    }
+
+    .stub {
+      order: 0;
+      align-content: space-between;
+      height: auto;
+      padding: 1.5rem 1.25rem;
+      border-bottom: 0;
+      border-left: 2px dashed var(--line);
+    }
+
+    dl {
+      flex-direction: column;
+      align-items: start;
+      gap: 0.6rem;
+    }
+
+    .route {
+      flex: none;
+      background-image: none;
+    }
+
+    .route :global(svg) {
+      padding: 0;
+      rotate: 135deg;
+    }
+
+    .barcode {
+      display: block;
+      height: 2.5rem;
+      opacity: 0.55;
+      background: repeating-linear-gradient(
+        90deg,
+        currentColor 0 2px,
+        transparent 2px 5px,
+        currentColor 5px 6px,
+        transparent 6px 8px,
+        currentColor 8px 11px,
+        transparent 11px 13px
+      );
+    }
+  }
+</style>

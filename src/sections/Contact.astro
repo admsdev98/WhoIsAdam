@@ -2,15 +2,30 @@
 import ArrowUpRight from '@lucide/astro/icons/arrow-up-right';
 import Check from '@lucide/astro/icons/check';
 import Copy from '@lucide/astro/icons/copy';
+import PlaneTakeoff from '@lucide/astro/icons/plane-takeoff';
 import FlapCard from '../components/FlapCard.astro';
-import { contactRows } from '../data/contact';
+import { contactRows, destination } from '../data/contact';
 import { profile } from '../data/profile';
 ---
 
 <section class="contact" id="contact">
   <div class="wrap">
-    <h2>Contacto</h2>
+    <h2>
+      <span>Próximo destino <PlaneTakeoff /></span>
+      <small lang="en">Next destination</small>
+    </h2>
     <div class="board" data-board>
+      <p
+        class="letters"
+        data-destination
+        data-spanish={destination.spanish}
+        data-english={destination.english}
+      >
+        <span class="sr-only">{destination.spanish}</span>
+        {destination.letters.map((letter) => (
+          <FlapCard value={letter} />
+        ))}
+      </p>
       {
         contactRows.map(({ label, text, url, letters }, index) => (
           <div class="row">
@@ -50,29 +65,53 @@ import { profile } from '../data/profile';
     display: grid;
     align-content: center;
     min-height: calc(100svh - var(--nav-height));
-    padding-block: 3rem;
+    padding-block: clamp(1.25rem, 4.5svh, 3rem);
     background: light-dark(#f5e11c, #1a1d27);
     color: light-dark(#14161f, #eceef5);
     --accent: currentColor;
   }
 
+  h2 {
+    margin: 0;
+  }
+
+  h2 span {
+    display: flex;
+    align-items: center;
+    gap: 0.35em;
+  }
+
+  h2 :global(svg) {
+    width: 0.95em;
+    height: 0.95em;
+  }
+
+  small {
+    display: block;
+    margin-top: 0.35rem;
+    font-size: 0.5em;
+    font-weight: 500;
+    font-stretch: 100%;
+    letter-spacing: 0;
+  }
+
   .board {
     /* 18 letters and the button take the whole width. */
-    --column: min((100vw - 2.5rem) / 18, 3.6rem);
+    --column: min((100vw - 2.5rem) / 18, 3.6rem, 6svh);
     --flap: calc(var(--column) * 1.5);
     --flap-gap: 0.5px;
     --flap-top: light-dark(#14161f, #0c0d12);
     --flap-bottom: light-dark(#1f222e, #141620);
     display: grid;
-    gap: clamp(1.5rem, 4svh, 2.5rem);
-    margin-top: clamp(1.5rem, 5svh, 3rem);
+    gap: clamp(1.25rem, 3.2svh, 2.25rem);
+    margin-top: clamp(1.25rem, 3.5svh, 2.5rem);
   }
 
   .row {
     display: flex;
     flex-wrap: wrap;
     align-items: end;
-    justify-content: space-between;
+    gap: 0.75rem;
   }
 
   .row > a:first-child {
@@ -87,6 +126,7 @@ import { profile } from '../data/profile';
   }
 
   .letters {
+    max-width: none;
     display: grid;
     grid-template-columns: repeat(18, calc(var(--column) * 0.92));
     gap: calc(var(--column) * 0.08);

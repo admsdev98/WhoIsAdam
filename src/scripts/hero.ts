@@ -1,6 +1,5 @@
 import { words } from '../data/words';
-import { prefersReducedMotion } from './preferences';
-import { onThemeChange } from './theme';
+import { hasEffects } from './preferences';
 
 const NARROW_WIDTH = 700;
 const CELL = 58;
@@ -78,9 +77,8 @@ export function setupHero() {
   const canvas = hero?.querySelector('canvas');
   const text = hero?.querySelector<HTMLElement>('[data-hero-text]');
   const context = canvas?.getContext('2d');
-  if (!hero || !canvas || !text || !context) return;
+  if (!hero || !canvas || !text || !context || !hasEffects()) return;
 
-  const isStill = prefersReducedMotion();
   let routes: Route[] = [];
   let labels: Label[] = [];
   let nextWord = 0;
@@ -194,15 +192,7 @@ export function setupHero() {
   };
 
   resize();
-  window.addEventListener('resize', () => {
-    resize();
-    if (isStill) draw(0);
-  });
-  if (isStill) {
-    draw(0);
-    onThemeChange(() => draw(0));
-    return;
-  }
+  window.addEventListener('resize', resize);
 
   hero.addEventListener('pointermove', (event) => {
     const { left, top } = hero.getBoundingClientRect();

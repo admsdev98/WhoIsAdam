@@ -1,27 +1,38 @@
 ---
-import { layers } from '../data/stack';
+import SkillArea from '../components/SkillArea.astro';
+import { areas } from '../data/stack';
+
+const toId = (index: number) => `skills-${index + 1}`;
 ---
 
-<section class="stack" id="stack" data-stack>
-  <div class="wrap stage" data-stage>
+<section class="stack" id="stack" style={`--group: ${areas[0].color}`} data-stack>
+  <div class="wrap">
     <h2>Tecnologías que uso</h2>
-    <div class="groups">
+    <div class="roots">
       {
-        layers.map((layer, index) => (
+        areas.map(({ name, shortName, color, shape, icon: AreaIcon }, index) => (
           <button
             type="button"
-            aria-current={index === 0 ? 'true' : undefined}
-            data-group
-            data-color={layer.color}
-            data-logos={JSON.stringify(layer.technologies.map(({ logo }) => logo))}
+            class={shape}
+            style={`--area: ${color}`}
+            aria-label={name}
+            aria-expanded={index === 0}
+            aria-controls={toId(index)}
+            data-color={color}
+            data-root
           >
-            <strong>{layer.name}</strong>
-            <span>{layer.technologies.map(({ name }) => name).join(', ')}</span>
+            <span class="core">
+              <AreaIcon size={26} />
+            </span>
+            <span class="short">{shortName ?? name}</span>
+            <span class="long">{name}</span>
           </button>
         ))
       }
     </div>
-    <canvas aria-hidden="true"></canvas>
+    <div class="tree" data-tree>
+      {areas.map((area, index) => <SkillArea {area} {index} id={toId(index)} />)}
+    </div>
   </div>
 </section>
 
@@ -31,154 +42,208 @@ import { layers } from '../data/stack';
 </script>
 
 <style>
-  /* Registered as a colour so the background can fade from one group to the next. */
+  /* Registered, so the colour and the path can move from one area to the next. */
   @property --group {
     syntax: '<color>';
     inherits: true;
-    initial-value: #12b5d8;
+    initial-value: #1fd0f0;
+  }
+
+  @property --chosen {
+    syntax: '<number>';
+    inherits: true;
+    initial-value: 0;
   }
 
   .stack {
-    background: color-mix(in oklab, var(--group) 15%, var(--bg));
-    transition: --group 1.2s ease;
+    /* Always dark, as the skill screen of a game: the colours of each area shine on it. */
+    --grid: color-mix(in oklab, var(--group) 9%, transparent);
+    --drop: 1.75rem;
+    --line-width: 3px;
+    padding-block: clamp(2.5rem, 8svh, 6rem);
+    color-scheme: dark;
+    color: var(--ink);
+    background:
+      linear-gradient(var(--grid) 1px, transparent 1px) 0 0 / 100% 3.5rem,
+      linear-gradient(90deg, var(--grid) 1px, transparent 1px) 50% 0 / 3.5rem 100%,
+      color-mix(in oklab, var(--group) 9%, #0c0e15);
+    transition:
+      --group 0.6s ease,
+      --chosen 0.6s cubic-bezier(0.3, 0.7, 0.2, 1);
   }
 
-  canvas {
-    display: none;
+  h2 {
+    margin-bottom: 1rem;
+    text-align: center;
   }
 
-  .groups {
+  /* The title is the trunk: a line joins it with the four areas. */
+  .roots {
+    position: relative;
     display: grid;
-    gap: 1.5rem;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    padding-top: calc(var(--drop) * 2);
+    background: linear-gradient(#3b4157 0 0) 50% var(--drop) / 75% var(--line-width) no-repeat;
+  }
+
+  .roots::before,
+  .roots::after,
+  button::before,
+  button::after {
+    content: '';
+    position: absolute;
+    background: var(--group);
+  }
+
+  .roots::before {
+    left: calc(50% - var(--line-width) / 2);
+    top: 0;
+    width: var(--line-width);
+    height: var(--drop);
+  }
+
+  /* The lit part: from the title to the open area. */
+  .roots::after {
+    --button: calc((var(--chosen) + 0.5) * 25%);
+    top: var(--drop);
+    left: calc(min(var(--button), 50%) - var(--line-width) / 2);
+    right: calc(100% - max(var(--button), 50%) - var(--line-width) / 2);
+    height: var(--line-width);
   }
 
   button {
+    position: relative;
     display: grid;
-    gap: 0.2rem;
-    text-align: left;
-    cursor: default;
+    justify-items: center;
+    align-content: start;
+    gap: 0.6rem;
+    padding-bottom: 0.6rem;
+    font-size: 0.95rem;
+    font-weight: 600;
+    line-height: 1.2;
+    color: var(--muted);
+    transition: color 0.3s;
   }
 
-  strong {
-    font-size: 1.35rem;
-    font-weight: 640;
-    font-stretch: 112%;
-    letter-spacing: -0.015em;
+  button::before,
+  button::after {
+    left: calc(50% - var(--line-width) / 2);
+    width: var(--line-width);
+    height: var(--drop);
+    transition:
+      scale 0.35s cubic-bezier(0.3, 0.7, 0.2, 1),
+      background-color 0.35s;
   }
 
-  .pinned {
-    height: 560svh;
-    padding-block: 0;
+  button::before {
+    top: calc(var(--drop) * -1);
+    background: #3b4157;
   }
 
-  .pinned .stage {
-    position: sticky;
-    top: 0;
-    height: 100svh;
-    padding-block: calc(var(--nav-height) + 1.5rem);
+  button::after {
+    top: 100%;
+    background: var(--area);
+    transform-origin: top;
+    scale: 1 0;
+  }
+
+  .core {
+    position: relative;
+    z-index: 0;
     display: grid;
-    grid-template: auto auto minmax(13rem, 1fr) / minmax(0, 1fr);
-    gap: 1rem;
+    place-items: center;
+    width: 3.5rem;
+    height: 3.5rem;
+    color: var(--area);
+    transition:
+      color 0.3s,
+      filter 0.3s,
+      scale 0.45s var(--spring);
   }
 
-  .pinned h2 {
-    margin: 0;
-  }
-
-  .pinned canvas {
-    display: block;
-    /* Out of the flow: its own size must not stretch the rows. */
+  .core::before,
+  .core::after {
+    content: '';
     position: absolute;
     inset: 0;
-    grid-area: 3 / 1 / 4 / 2;
-    width: 100%;
-    height: 100%;
-    opacity: 0;
-    transition: opacity 0.9s;
+    z-index: -1;
+    background: color-mix(in oklab, var(--area) 60%, #0d0f16);
+    clip-path: var(--shape);
+    transition: background-color 0.3s;
   }
 
-  .pinned canvas.ready {
-    opacity: 1;
+  .core::after {
+    inset: 2px;
+    background: color-mix(in oklab, var(--area) 14%, #0d0f16);
   }
 
-  .pinned button {
-    cursor: pointer;
-    transition:
-      opacity 0.6s ease,
-      translate 0.9s cubic-bezier(0.2, 0.8, 0.2, 1);
+  button:hover {
+    color: var(--ink);
   }
 
-  /* On phones only the lit group is written. The pile shows where it is. */
-  @media (max-width: 55.99rem) {
-    .pinned .groups {
-      gap: 0;
+  button:hover .core {
+    scale: 1.08;
+    filter: drop-shadow(0 0 0.6rem color-mix(in oklab, var(--area) 60%, transparent));
+  }
+
+  button:active .core {
+    scale: 0.94;
+  }
+
+  button[aria-expanded='true'] {
+    color: var(--ink);
+  }
+
+  button[aria-expanded='true']::before {
+    background: var(--area);
+  }
+
+  button[aria-expanded='true']::after {
+    scale: 1;
+  }
+
+  button[aria-expanded='true'] .core {
+    color: #10121a;
+    filter: drop-shadow(0 0 0.8rem color-mix(in oklab, var(--area) 65%, transparent));
+  }
+
+  button[aria-expanded='true'] .core::before,
+  button[aria-expanded='true'] .core::after {
+    background: var(--area);
+  }
+
+  .long {
+    display: none;
+  }
+
+  .tree {
+    position: relative;
+    margin-top: var(--drop);
+  }
+
+  @media (min-width: 40rem) {
+    .short {
+      display: none;
     }
 
-    .pinned button {
-      grid-area: 1 / 1;
-      align-content: start;
-    }
-
-    .pinned button:not([aria-current]) {
-      opacity: 0;
-      translate: 0 0.75rem;
-      pointer-events: none;
-    }
-
-    .pinned button.past {
-      translate: 0 -0.75rem;
+    .long {
+      display: block;
     }
   }
 
-  @media (min-width: 56rem) {
-    .pinned .stage {
-      grid-template: auto minmax(0, 36rem) / minmax(0, 4fr) minmax(0, 6fr);
-      align-content: center;
-      gap: clamp(0.75rem, 2.5svh, 1.5rem) 3rem;
-      padding-block: calc(var(--nav-height) + clamp(1rem, 4svh, 2.5rem)) 1.5rem;
+  @media (min-width: 64rem) {
+    button {
+      font-size: 1.2rem;
     }
 
-    .pinned h2 {
-      grid-column: 1 / -1;
+    .core {
+      width: 4.25rem;
+      height: 4.25rem;
     }
 
-    .pinned canvas {
-      grid-area: 2 / 2 / 3 / 3;
-    }
-
-    .pinned .groups {
-      align-content: center;
-      gap: clamp(0.9rem, 2.6svh, 1.75rem);
-    }
-
-    .pinned button {
-      position: relative;
-      opacity: 0.7;
-    }
-
-    .pinned button::before {
-      content: '';
-      position: absolute;
-      left: -1.25rem;
-      inset-block: 0.2rem;
-      width: 4px;
-      border-radius: 2px;
-      background: var(--group);
-      scale: 1 0;
-      transition: scale 0.7s cubic-bezier(0.2, 0.8, 0.2, 1);
-    }
-
-    .pinned button:hover,
-    .pinned button[aria-current] {
-      opacity: 1;
-    }
-
-    .pinned button[aria-current] {
-      translate: 1.25rem 0;
-    }
-
-    .pinned button[aria-current]::before {
-      scale: 1;
+    /* As tall as its longest area, so nothing moves below when another one opens. */
+    .tree {
+      min-height: 22rem;
     }
   }
 </style>

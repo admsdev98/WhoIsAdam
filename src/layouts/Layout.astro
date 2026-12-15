@@ -28,9 +28,12 @@ const shareImage = new URL(`${base}/share.png`, Astro.site);
     <meta property="og:image:height" content="630" />
     <meta name="twitter:card" content="summary_large_image" />
     <script is:inline>
-      // Runs before the first paint so the saved theme never flashes.
+      // Runs before the first paint so the saved choices never flash.
       const savedTheme = localStorage.getItem('theme');
       if (savedTheme) document.documentElement.dataset.theme = savedTheme;
+      const isStill = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      document.documentElement.dataset.effects =
+        localStorage.getItem('effects') ?? (isStill ? 'off' : 'on');
     </script>
   </head>
   <body>

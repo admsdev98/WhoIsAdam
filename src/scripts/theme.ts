@@ -1,4 +1,4 @@
-import { prefersReducedMotion } from './preferences';
+import { hasEffects } from './preferences';
 
 const STORAGE_KEY = 'theme';
 const REVEAL_MS = 380;
@@ -6,12 +6,6 @@ const REVEAL_MS = 380;
 /** Light unless the visitor has chosen dark with the button. */
 export const currentTheme = (): 'light' | 'dark' =>
   document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light';
-
-export function onThemeChange(callback: () => void) {
-  new MutationObserver(callback).observe(document.documentElement, {
-    attributeFilter: ['data-theme'],
-  });
-}
 
 /** The new theme grows from the button that was pressed. */
 export function setupTheme() {
@@ -25,7 +19,7 @@ export function setupTheme() {
   };
 
   button.addEventListener('click', async () => {
-    if (!document.startViewTransition || prefersReducedMotion()) {
+    if (!document.startViewTransition || !hasEffects()) {
       apply();
       return;
     }

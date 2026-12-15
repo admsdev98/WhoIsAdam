@@ -1,4 +1,5 @@
 ---
+import Sparkles from '@lucide/astro/icons/sparkles';
 import BrandIcon from '../components/BrandIcon.astro';
 import { profile } from '../data/profile';
 ---
@@ -14,6 +15,11 @@ import { profile } from '../data/profile';
         <a class="button" href={profile.linkedin}><BrandIcon name="linkedin" /> LinkedIn</a>
         <a class="button" href={profile.github}><BrandIcon name="github" /> GitHub</a>
       </div>
+      <button class="effects" type="button" data-effects-toggle>
+        <Sparkles size={16} />
+        <span class="turn-off">Ver la versión sin efectos</span>
+        <span class="turn-on">Activar los efectos</span>
+      </button>
     </div>
   </div>
 </section>
@@ -61,6 +67,36 @@ import { profile } from '../data/profile';
 
   .text > :nth-child(3) {
     animation-delay: 0.16s;
+  }
+
+  .text > :nth-child(4) {
+    animation-delay: 0.24s;
+  }
+
+  .effects {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 2.75rem;
+    margin-top: 1rem;
+    font-size: 0.95rem;
+    color: var(--muted);
+  }
+
+  .effects:hover {
+    color: var(--ink);
+    text-decoration: underline;
+    text-underline-offset: 0.25em;
+  }
+
+  .turn-on,
+  :global([data-effects='off']) canvas,
+  :global([data-effects='off']) .turn-off {
+    display: none;
+  }
+
+  :global([data-effects='off']) .turn-on {
+    display: inline;
   }
 
   @keyframes rise {

@@ -289,15 +289,14 @@ nav a:hover {
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  html {
-    scroll-behavior: auto;
-  }
+/* Without effects: chosen on the home section, or asked for by the system. */
+:root[data-effects='off'] {
+  scroll-behavior: auto;
+}
 
-  *,
-  *::before,
-  *::after {
-    animation: none !important;
-    transition: none !important;
-  }
+:root[data-effects='off'] *,
+:root[data-effects='off'] *::before,
+:root[data-effects='off'] *::after {
+  animation: none !important;
+  transition: none !important;
 }

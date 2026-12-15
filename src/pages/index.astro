@@ -13,16 +13,18 @@ import Stack from '../sections/Stack.astro';
   <main>
     <Hero />
     <Stack />
-    <Project />
     <Experience />
+    <Project />
     <Contact />
   </main>
 </Layout>
 
 <script>
   import { setupNavigation } from '../scripts/page';
+  import { setupEffectsToggle } from '../scripts/preferences';
   import { setupTheme } from '../scripts/theme';
 
   setupTheme();
+  setupEffectsToggle();
   setupNavigation();
 </script>

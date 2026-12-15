@@ -4,8 +4,10 @@ export interface Job {
   start: string;
   /** Missing while the job is the current one. */
   end?: string;
-  focus: string;
-  highlights: string[];
+  /** What the position was about. In the past once it has ended. */
+  summary: string;
+  /** Kinds of work, with no client, internal or team details. */
+  tasks: string[];
 }
 
 /** From the first job to the current one. */
@@ -15,12 +17,13 @@ export const jobs: Job[] = [
     company: 'Funiglobal',
     start: '2021-09',
     end: '2025-03',
-    focus: 'Ecommerce sobre microservicios',
-    highlights: [
-      'Fichas de producto, carrito y checkout en PHP y PrestaShop',
-      'Integración con transportistas en Node.js y TypeScript: etiquetas, devoluciones y seguimiento',
-      'Comunicación entre servicios con RabbitMQ y caché con Redis',
-      'Aplicación interna de gestión con Node.js y Angular',
+    summary:
+      'Desarrollé, ayudé y colaboré en un equipo para gestionar los servicios de un e-commerce textil: la web, el proceso de compra, los envíos y los procesos internos.',
+    tasks: [
+      'Funcionalidades y soporte en diferentes herramientas y procesos',
+      'Integración con API para diferentes tipos de servicios',
+      'Herramientas internas para los diferentes equipos',
+      'Consultas SQL, automatizaciones e informes',
     ],
   },
   {
@@ -28,23 +31,25 @@ export const jobs: Job[] = [
     company: 'Bahía Software',
     start: '2025-03',
     end: '2026-03',
-    focus: 'Aplicaciones financieras en producción',
-    highlights: [
-      'Soporte avanzado e investigación de incidencias complejas hasta su causa',
-      'Análisis de datos con SQL para validar la operativa',
-      'Scripts propios para acelerar el diagnóstico',
+    summary:
+      'Di soporte a aplicaciones del sector financiero y colaboré en la investigación y resolución de incidencias.',
+    tasks: [
+      'Análisis y seguimiento de incidencias',
+      'Consultas SQL para revisar y validar datos',
+      'Scripts de apoyo para agilizar el diagnóstico',
     ],
   },
   {
     role: 'Backend Developer',
     company: 'Neux',
     start: '2026-08',
-    focus: 'Productos con IA, de la base de datos al despliegue',
-    highlights: [
-      'Generación de imagen y vídeo con IA mediante colas y workers',
-      'Diseño y pruebas del sistema de cobros con Stripe, Apple, Google Play y PayPal',
-      'Control de acceso y borrado de datos personales según el RGPD',
-      'Consola interna de logs, métricas y alertas, por iniciativa propia',
+    summary:
+      'Desarrollo y colaboro en un equipo que crea productos con IA: las API, las bases de datos, las integraciones y el despliegue.',
+    tasks: [
+      'Funcionalidades y mantenimiento del backend',
+      'Integración con servicios de IA y otras API',
+      'Seguridad y control de acceso',
+      'Pruebas, despliegue y monitorización',
     ],
   },
 ];

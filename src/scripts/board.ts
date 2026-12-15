@@ -1,5 +1,5 @@
 import { createFlap } from './flap';
-import { prefersReducedMotion } from './preferences';
+import { hasEffects } from './preferences';
 
 const ALPHABET = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789@.';
 const HALF_TURN_MS = 34;
@@ -8,6 +8,8 @@ const TURNS = { first: 3, perColumn: 0.45 };
 const COPIED = 'misión superada';
 const COPIED_LABEL = 'Correo copiado';
 const COPIED_MS = 3200;
+/** How long the board stays in English before changing to Spanish. */
+const ENGLISH_MS = 2600;
 
 const randomLetter = () => ALPHABET[Math.floor(Math.random() * ALPHABET.length)];
 
@@ -22,13 +24,24 @@ function createRow(row: HTMLElement) {
     round += 1;
     const current = round;
     flaps.forEach(async (show, column) => {
-      const turns = prefersReducedMotion() ? 0 : TURNS.first + Math.floor(column * TURNS.perColumn);
+      const turns = hasEffects() ? TURNS.first + Math.floor(column * TURNS.perColumn) : 0;
       for (let turn = 0; turn < turns && current === round; turn += 1) await show(randomLetter());
       if (current === round) await show(letters[column] ?? ' ');
     });
   };
 
   return { spell: (message?: string) => spell(message ? [...message.toUpperCase()] : text) };
+}
+
+/** Says it in English and ends in Spanish, as the boards of an airport do. */
+function createDestination(row: HTMLElement) {
+  const { spell } = createRow(row);
+  let timer = 0;
+  return () => {
+    clearTimeout(timer);
+    spell(row.dataset.english);
+    timer = window.setTimeout(() => spell(row.dataset.spanish), ENGLISH_MS);
+  };
 }
 
 /** The contact details on a departures board. */
@@ -38,16 +51,23 @@ export function setupBoard() {
   const rows = [...board.querySelectorAll<HTMLElement>('[data-row]')];
   const boards = rows.map(createRow);
 
-  rows.forEach((row, index) => {
-    if (prefersReducedMotion()) return;
-    row.addEventListener('pointerenter', (event) => {
-      if (event.pointerType === 'mouse') boards[index].spell();
-    });
-  });
+  const destination = board.querySelector<HTMLElement>('[data-destination]');
 
-  if (!prefersReducedMotion()) {
+  if (hasEffects() && destination) {
+    const announce = createDestination(destination);
+    const onHover = (row: HTMLElement, callback: () => void) =>
+      row.addEventListener('pointerenter', ({ pointerType }) => {
+        if (pointerType === 'mouse') callback();
+      });
+    onHover(destination, announce);
+    rows.forEach((row, index) => onHover(row, () => boards[index].spell()));
+
     new IntersectionObserver(
-      ([entry]) => entry.isIntersecting && boards.forEach((row) => row.spell()),
+      ([entry]) => {
+        if (!entry.isIntersecting) return;
+        announce();
+        boards.forEach((row) => row.spell());
+      },
       { threshold: 0.5 },
     ).observe(board);
   }

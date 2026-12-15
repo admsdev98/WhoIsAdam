@@ -1,27 +1,28 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { calendarAt, formatMonth, toMonth } from '../src/scripts/calendar.ts';
+import { formatMonth, monthBetween, toMonth } from '../src/scripts/calendar.ts';
+import { stepAt } from '../src/scripts/scroll.ts';
 
-const NOW = toMonth('2026-12');
-const spans = [
-  { start: toMonth('2021-09'), end: toMonth('2025-03') },
-  { start: toMonth('2025-03'), end: toMonth('2026-03') },
-  { start: toMonth('2026-08'), end: NOW },
-];
-
-test('the calendar starts with the first job and ends today', () => {
-  assert.deepEqual(calendarAt(0, spans), { job: 0, month: toMonth('2021-09') });
-  assert.deepEqual(calendarAt(1, spans), { job: 2, month: NOW });
+test('the scroll goes through every step, in order, and stays on the last one', () => {
+  assert.deepEqual([0, 0.34, 0.67, 1].map((progress) => stepAt(progress, 3)), [0, 1, 2, 2]);
 });
 
-test('the month never leaves the job on screen and never goes back', () => {
-  let previous = spans[0].start;
-  for (let step = 0; step <= 300; step += 1) {
-    const { job, month } = calendarAt(step / 300, spans);
-    assert.ok(month >= spans[job].start && month <= spans[job].end);
-    assert.ok(month >= previous);
+test('the calendar runs from one job to another without leaving their dates', () => {
+  const [from, to] = [toMonth('2021-09'), toMonth('2025-03')];
+  assert.equal(monthBetween(from, to, 0), from);
+  assert.equal(monthBetween(from, to, 1), to);
+  let previous = from;
+  for (let step = 0; step <= 100; step += 1) {
+    const month = monthBetween(from, to, step / 100);
+    assert.ok(month >= previous && month <= to);
     previous = month;
   }
+});
+
+test('the calendar also runs backwards when scrolling up', () => {
+  const [from, to] = [toMonth('2026-08'), toMonth('2025-03')];
+  assert.equal(monthBetween(from, to, 1), to);
+  assert.ok(monthBetween(from, to, 0.5) < from);
 });
 
 test('months are written for people and for the calendar', () => {

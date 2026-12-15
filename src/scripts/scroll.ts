@@ -3,6 +3,11 @@ export function ramp(value: number, from: number, to: number): number {
   return Math.min(Math.max((value - from) / (to - from), 0), 1);
 }
 
+/** A fixed section shows its steps one by one, each with the same share of the scroll. */
+export function stepAt(progress: number, count: number): number {
+  return Math.min(Math.floor(progress * count), count - 1);
+}
+
 function fits(stage: HTMLElement): boolean {
   const { paddingTop, paddingBottom } = getComputedStyle(stage);
   const top = Math.floor(parseFloat(paddingTop));

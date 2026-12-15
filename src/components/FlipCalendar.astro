@@ -17,27 +17,21 @@ const { month, year } = Astro.props;
 <style>
   .calendar {
     /* Both cards and their gap are 26.75 units wide. */
-    --unit: min(1rem, 2.2vw, 1.7svh);
-    --flap: calc(var(--unit) * 10);
+    --size: var(--unit, min(1rem, 2.2vw, 1.7svh));
+    --flap: calc(var(--size) * 10);
     --flap-top: light-dark(#171923, #2a2e3c);
     --flap-bottom: light-dark(#20232f, #333848);
     display: flex;
-    gap: calc(var(--unit) * 0.75);
-    font-size: calc(var(--unit) * 5);
+    gap: calc(var(--size) * 0.75);
+    font-size: calc(var(--size) * 4.6);
     color: #ffffff;
   }
 
-  @media (min-width: 40rem) {
-    .calendar {
-      --unit: min(1rem, 1.7svh);
-    }
-  }
-
   .month {
-    width: calc(var(--unit) * 12);
+    width: calc(var(--size) * 12);
   }
 
   .year {
-    width: calc(var(--unit) * 14);
+    width: calc(var(--size) * 14);
   }
 </style>

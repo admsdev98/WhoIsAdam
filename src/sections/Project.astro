@@ -3,9 +3,10 @@ import { Image } from 'astro:assets';
 import ArrowUpRight from '@lucide/astro/icons/arrow-up-right';
 import article from '../assets/there-will-be-code/article.png';
 import issue from '../assets/there-will-be-code/issue.png';
+import newsletter from '../assets/there-will-be-code/newsletter.png';
 import phone from '../assets/there-will-be-code/phone.png';
-import subscribe from '../assets/there-will-be-code/subscribe.png';
 import tablet from '../assets/there-will-be-code/tablet.png';
+import ProjectCaptions from '../components/ProjectCaptions.astro';
 import { project } from '../data/project';
 
 const widths = [640, 1000, 1600];
@@ -20,29 +21,33 @@ const sizes = '(min-width: 56rem) 48rem, 150vw';
         <h2>{project.name}</h2>
         <a class="go" href={project.url}>{project.linkLabel} <ArrowUpRight size={18} /></a>
       </header>
-      <ol class="captions">
-        {
-          project.captions.map(({ title, text }, index) => (
-            <li class:list={[{ current: index === 0 }]} data-caption>
-              <h3>{title}</h3>
-              <p>{text}</p>
-            </li>
-          ))
-        }
-      </ol>
+      <ProjectCaptions />
     </div>
     <div class="device">
-      <div class="screen">
-        <Image class="issue" src={issue} alt="Noticias de ThereWillBeCode por categorías" {widths} {sizes} />
-        <Image class="article" src={article} alt="Noticia completa con su fuente y los botones para guardar y compartir" {widths} {sizes} />
-        <Image class="subscribe" src={subscribe} alt="Suscripción por correo, gratis y sin cuenta" {widths} {sizes} />
-        <Image class="home" src={issue} alt="" {widths} {sizes} />
-      </div>
-      <div class="tablet">
-        <Image src={tablet} alt="ThereWillBeCode en una tablet" widths={[480, 820]} sizes="20rem" />
-      </div>
-      <div class="phone">
-        <Image src={phone} alt="ThereWillBeCode en un móvil" widths={[390, 780]} sizes="12rem" />
+      <div class="scene">
+        <div class="screen">
+          <div class="shot issue">
+            <Image src={issue} alt="Noticias de ThereWillBeCode por categorías" {widths} {sizes} />
+          </div>
+          <div class="shot article">
+            <Image src={article} alt="Noticia completa con su fuente y los botones para guardar y compartir" {widths} {sizes} />
+            <span class="light sources"></span>
+            <span class="light buttons"></span>
+          </div>
+          <div class="shot newsletter">
+            <Image src={newsletter} alt="Suscripción por correo, gratis y sin cuenta" {widths} {sizes} />
+            <span class="light form"></span>
+          </div>
+          <div class="shot home">
+            <Image src={issue} alt="" {widths} {sizes} />
+          </div>
+        </div>
+        <div class="tablet">
+          <Image src={tablet} alt="ThereWillBeCode en una tablet" widths={[480, 820]} sizes="20rem" />
+        </div>
+        <div class="phone">
+          <Image src={phone} alt="ThereWillBeCode en un móvil" widths={[390, 780]} sizes="12rem" />
+        </div>
       </div>
     </div>
   </div>
@@ -58,6 +63,8 @@ const sizes = '(min-width: 56rem) 48rem, 150vw';
     --project-accent: #ff8a5c;
     background: #0c0d0e;
     color: #f3f4f5;
+    /* The light behind the captures goes past the edges. */
+    overflow: clip;
   }
 
   .stage,
@@ -71,7 +78,7 @@ const sizes = '(min-width: 56rem) 48rem, 150vw';
   }
 
   h2 {
-    font-size: clamp(2rem, 8.8vw, 2.4rem);
+    font-size: clamp(1.75rem, 8.8vw, 2.4rem);
     margin: 0.2rem 0 0.4rem;
   }
 
@@ -85,24 +92,6 @@ const sizes = '(min-width: 56rem) 48rem, 150vw';
     text-underline-offset: 0.25em;
   }
 
-  /* Without scroll effects: one capture and all the texts. */
-  .captions {
-    display: grid;
-    gap: 1.5rem;
-  }
-
-  h3 {
-    font-size: clamp(1.35rem, 1.2rem + 0.8vw, 1.75rem);
-    margin-bottom: 0.5rem;
-  }
-
-  .captions p {
-    font-size: 1rem;
-    line-height: 1.5;
-    color: #c6cacd;
-    max-width: 36ch;
-  }
-
   .screen {
     position: relative;
     aspect-ratio: 8 / 5;
@@ -112,17 +101,22 @@ const sizes = '(min-width: 56rem) 48rem, 150vw';
     container-type: size;
   }
 
-  .screen :global(img) {
+  .shot {
     position: absolute;
     inset: 0 auto auto 0;
     width: 100%;
-    height: auto;
-    max-width: none;
   }
 
-  .screen :global(.article),
-  .screen :global(.subscribe),
-  .screen :global(.home),
+  .shot :global(img) {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  .article,
+  .newsletter,
+  .home,
+  .light,
   .tablet,
   .phone {
     display: none;
@@ -134,7 +128,12 @@ const sizes = '(min-width: 56rem) 48rem, 150vw';
     --reading: 0;
     --zoom: 0;
     --zoom-shift: -44%;
-    --subscribe: 0;
+    --newsletter: 0;
+    --sources: 0;
+    --buttons: 0;
+    --form: 0;
+    --pointer-x: 0;
+    --pointer-y: 0;
     --home: 0;
     --devices: 0;
     height: 700svh;
@@ -149,67 +148,100 @@ const sizes = '(min-width: 56rem) 48rem, 150vw';
     align-content: center;
   }
 
-  .pinned .captions {
-    gap: 0;
-  }
-
-  .pinned .captions li {
-    grid-area: 1 / 1;
-    opacity: 0;
-    translate: 0 1.5rem;
-    transition:
-      opacity 0.3s,
-      translate 0.45s cubic-bezier(0.2, 0.9, 0.25, 1);
-  }
-
-  .pinned .captions .past {
-    translate: 0 -1.5rem;
-  }
-
-  .pinned .captions .current {
-    opacity: 1;
-    translate: 0 0;
-  }
-
   .pinned .device {
+    --tablet-depth: 15px;
+    --phone-depth: 30px;
     position: relative;
+    perspective: 1500px;
+  }
+
+  .pinned .device::before {
+    content: '';
+    position: absolute;
+    inset: -22%;
+    background: radial-gradient(closest-side, rgb(255 138 92 / 0.5), transparent);
+    translate: calc(var(--pointer-x) * 12%) calc(var(--pointer-y) * 12%);
+  }
+
+  /* Turned in 3D, and almost flat while there is something to read. */
+  .pinned .scene {
+    --flat: max(var(--sources), var(--buttons), var(--form));
+    position: relative;
+    transform-style: preserve-3d;
+    transform: rotateY(calc((1 - var(--flat) * 0.8) * -11deg + var(--pointer-x) * 7deg))
+      rotateX(calc((1 - var(--flat) * 0.8) * 4deg - var(--pointer-y) * 5deg));
+    transition: transform 0.35s ease-out;
   }
 
   .pinned .screen {
     aspect-ratio: auto;
     /* What the text above leaves free. */
     height: min(44svh, 100vw, 100svh - 2 * var(--nav-height) - 22.5rem);
+    border-color: #4a4e53;
+    box-shadow: 0 2rem 4rem rgb(0 0 0 / 0.55);
   }
 
-  .pinned .screen :global(img) {
+  .pinned .shot {
     display: block;
     width: 150%;
   }
 
-  .pinned .screen :global(.issue) {
+  .pinned .issue {
     translate: 0 calc(var(--issue) * (100cqh - 100%));
   }
 
   /* The zoom looks for the buttons that save and share the story. */
-  .pinned .screen :global(.article) {
+  .pinned .article {
     opacity: var(--article);
     transform-origin: 80.6% 59.6%;
-    translate: calc(var(--zoom) * var(--zoom-shift))
+    /* First to the right edge, where the sources are. Then to the buttons. */
+    translate: calc(
+        var(--reading) * (1 - var(--zoom)) * (100cqw - 100%) + var(--zoom) * var(--zoom-shift)
+      )
       calc(
         (1 - var(--article)) * 4rem + var(--reading) * (50cqh - 47%) + var(--zoom) * -12.6%
       );
     scale: calc(1 + var(--zoom) * 1.1);
   }
 
-  .pinned .screen :global(.subscribe) {
-    opacity: var(--subscribe);
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
+  /* A square that covers the screen, centred on the form. */
+  .pinned .newsletter {
+    opacity: var(--newsletter);
+    width: max(100cqw, 100cqh);
+    translate: calc((100cqw - 100%) / 2) calc((100cqh - 100%) / 2);
   }
 
-  .pinned .screen :global(.home) {
+  .pinned .home {
     opacity: var(--home);
+  }
+
+  /* Darkens everything except the part that the text talks about. */
+  .pinned .light {
+    --on: 0;
+    display: block;
+    position: absolute;
+    border-radius: 0.6rem;
+    outline: 2px solid var(--project-accent);
+    box-shadow: 0 0 0 200vmax rgb(12 13 14 / 0.5);
+    opacity: var(--on);
+    scale: calc(1.25 - 0.25 * var(--on));
+  }
+
+  /* Measured on the captures. */
+  .pinned .sources {
+    --on: var(--sources);
+    inset: 45.6% 2.6% 43.2% 70%;
+  }
+
+  .pinned .buttons {
+    --on: var(--buttons);
+    inset: 57.9% 8.4% 38.2% 70.2%;
+    outline-width: 1px;
+  }
+
+  .pinned .form {
+    --on: var(--form);
+    inset: 44.4% 12% 43.6% 12%;
   }
 
   .pinned .screen {
@@ -233,6 +265,7 @@ const sizes = '(min-width: 56rem) 48rem, 150vw';
     height: 74%;
     aspect-ratio: 820 / 1120;
     border-radius: 1.1rem;
+    transform: translateZ(var(--tablet-depth));
     translate: 0 calc((1 - var(--devices)) * 45%);
   }
 
@@ -243,6 +276,7 @@ const sizes = '(min-width: 56rem) 48rem, 150vw';
     aspect-ratio: 780 / 1688;
     border-width: 5px;
     border-radius: 1.4rem;
+    transform: translateZ(var(--phone-depth));
     translate: 0 calc((1 - var(--devices)) * 90%);
   }
 
@@ -266,10 +300,6 @@ const sizes = '(min-width: 56rem) 48rem, 150vw';
       gap: 2.25rem;
     }
 
-    .captions p {
-      font-size: 1.0625rem;
-    }
-
     .pinned .screen {
       height: auto;
       aspect-ratio: 8 / 6;
@@ -277,10 +307,12 @@ const sizes = '(min-width: 56rem) 48rem, 150vw';
 
     .pinned .device {
       --zoom-shift: -28%;
+      --tablet-depth: 50px;
+      --phone-depth: 110px;
       width: min(100%, (100svh - 2 * var(--nav-height) - 2rem) * 8 / 6);
     }
 
-    .pinned .screen :global(img:not(.subscribe)) {
+    .pinned .shot:not(.newsletter) {
       width: 112%;
     }
   }

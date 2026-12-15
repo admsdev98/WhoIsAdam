@@ -1,14 +1,9 @@
 ---
-import CalendarDays from '@lucide/astro/icons/calendar-days';
-import ScrollText from '@lucide/astro/icons/scroll-text';
 import FlipCalendar from '../components/FlipCalendar.astro';
+import JobTicket from '../components/JobTicket.astro';
 import { jobs } from '../data/experience';
 import { formatMonth, toMonth } from '../scripts/calendar';
 
-const label = (date: string) => {
-  const { name, year } = formatMonth(toMonth(date));
-  return `${name} ${year}`;
-};
 const first = formatMonth(toMonth(jobs[0].start));
 ---
 
@@ -32,32 +27,7 @@ const first = formatMonth(toMonth(jobs[0].start));
       <div class="jobs">
         {
           jobs.map((job, index) => (
-            <article
-              class:list={['job', { current: index === 0 }]}
-              data-job
-              data-start={job.start}
-              data-end={job.end}
-            >
-              <h3>{job.role}</h3>
-              <p class="company">{job.company}</p>
-              <div class="details">
-                <p>
-                  <CalendarDays size={18} />
-                  {label(job.start)} – {job.end ? label(job.end) : 'Actualidad'}
-                </p>
-                {/* The nod to The Witcher: every job is a contract. */}
-                <p>
-                  <ScrollText size={18} />
-                  Contrato {job.end ? 'completado' : 'en curso'}
-                </p>
-              </div>
-              <p class="focus">{job.focus}</p>
-              <ul>
-                {job.highlights.map((highlight) => (
-                  <li>{highlight}</li>
-                ))}
-              </ul>
-            </article>
+            <JobTicket {job} isFirst={index === 0} />
           ))
         }
       </div>
@@ -76,75 +46,31 @@ const first = formatMonth(toMonth(jobs[0].start));
     display: none;
   }
 
+  /* The passes that wait at the sides go past the edges. */
+  .experience {
+    overflow: clip;
+  }
+
   .jobs {
     display: grid;
-    gap: 3rem;
+    gap: 2rem;
   }
 
-  h3 {
-    font-size: clamp(1.7rem, 1.3rem + 1.8vw, 2.5rem);
-  }
-
-  .company {
-    margin-top: 0.5rem;
-    font-size: 1.2rem;
-    font-weight: 580;
-    color: var(--accent);
-  }
-
-  .details {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.2rem 1.5rem;
-    margin-top: 0.3rem;
-    font-size: 1rem;
-    color: var(--muted);
-  }
-
-  .details p {
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
-  }
-
-  .details :global(svg) {
-    flex-shrink: 0;
-  }
-
-  .focus {
-    margin: 0.9rem 0 0.7rem;
-    font-size: clamp(1.15rem, 1.05rem + 0.5vw, 1.45rem);
-    font-weight: 560;
-    line-height: 1.3;
-    letter-spacing: -0.01em;
-  }
-
-  ul {
-    display: grid;
-    gap: 0.4rem;
-  }
-
-  li {
-    position: relative;
-    max-width: 58ch;
-    padding-left: 1.3rem;
-    font-size: 1rem;
-    line-height: 1.35;
-  }
-
-  li::before {
-    content: '';
-    position: absolute;
-    left: 0;
-    top: 0.45em;
-    width: 0.5rem;
-    height: 0.5rem;
-    border-radius: 2px;
-    background: var(--accent);
+  /* Where the section is too long to stay fixed, only the calendar does. */
+  .live .calendar-slot {
+    --unit: 0.36rem;
+    display: block;
+    position: sticky;
+    top: var(--nav-height);
+    z-index: 1;
+    margin-bottom: 1.5rem;
+    padding-block: 0.75rem;
+    background: var(--bg);
   }
 
   .pinned {
-    height: 400svh;
+    /* Half a screen of scroll for each change of job. */
+    height: 200svh;
     padding-block: 0;
   }
 
@@ -194,7 +120,11 @@ const first = formatMonth(toMonth(jobs[0].start));
   }
 
   .pinned .calendar-slot {
+    --unit: initial;
+    margin: 0;
     display: block;
+    position: static;
+    padding: 0;
   }
 
   .pinned .jobs {
@@ -202,25 +132,11 @@ const first = formatMonth(toMonth(jobs[0].start));
     gap: 0;
   }
 
-  .pinned .job {
-    grid-area: 1 / 1;
-    opacity: 0;
-    translate: 0 2rem;
-    transition:
-      opacity 0.3s,
-      translate 0.5s cubic-bezier(0.2, 0.9, 0.25, 1);
-  }
-
-  .pinned .past {
-    translate: 0 -2rem;
-  }
-
-  .pinned .current {
-    opacity: 1;
-    translate: 0 0;
-  }
-
   @media (min-width: 56rem) {
+    .pinned .stage {
+      padding-bottom: 1.5rem;
+    }
+
     .pinned .head {
       display: flex;
       align-items: baseline;
@@ -229,11 +145,12 @@ const first = formatMonth(toMonth(jobs[0].start));
 
     .pinned .row {
       grid-template-columns: auto minmax(0, 1fr);
-      gap: 4rem;
+      align-items: start;
+      gap: 3rem;
     }
 
-    li {
-      font-size: 1.15rem;
+    .pinned .calendar-slot {
+      --unit: min(0.85rem, 1.6svh);
     }
   }
 </style>

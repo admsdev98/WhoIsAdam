@@ -1,0 +1,340 @@
+---
+import '../styles/skill-styles.css';
+import type { Area } from '../data/stack';
+
+interface Props {
+  area: Area;
+  id: string;
+  index: number;
+}
+
+const { area, id, index } = Astro.props;
+const { name, color, shape, branches } = area;
+/** The line that joins the branches grows from the middle, where the trunk arrives. */
+const growFrom = (row: number) => {
+  const side = row + 0.5 - (branches.length - 1) / 2;
+  if (side === 0) return 'center';
+  return side < 0 ? 'right' : 'left';
+};
+---
+
+<article
+  {id}
+  class:list={['area', shape, { open: index === 0 }]}
+  style={`--area: ${color}; --index: ${index}; --count: ${branches.length}`}
+  data-area
+>
+  <h3>{name}</h3>
+  <div class="branches">
+    {branches.map((branch, row) => (
+      <div class="branch" style={`--row: ${row}; --grow-from: ${growFrom(row)}`}>
+        <h4>{branch.name}</h4>
+        <ul>
+          {branch.skills.map((skill, order) => (
+            <li style={`--order: ${order}`}>
+              <span class="node">
+                {'logo' in skill ? (
+                  <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                    <path d={skill.logo} />
+                  </svg>
+                ) : (
+                  <skill.icon />
+                )}
+              </span>
+              {skill.name}
+            </li>
+          ))}
+        </ul>
+      </div>
+    ))}
+  </div>
+</article>
+
+<style>
+  .area {
+    --node: 2.5rem;
+    --line-width: 3px;
+    --branch-gap: 1.25rem;
+    /* Where the branches hang from: on phones, a trunk on the left. */
+    --hub: 0.75rem;
+    /* Under the button that opens it. There are four, with the same width. */
+    --button: calc((var(--index) + 0.5) * 25%);
+    position: relative;
+    transition:
+      opacity 0.5s 0.12s,
+      filter 0.5s 0.12s,
+      scale 0.6s cubic-bezier(0.2, 0.9, 0.25, 1) 0.12s;
+  }
+
+  /* Closed, it goes out of focus while the new one comes in. */
+  .area:not(.open) {
+    position: absolute;
+    inset: 0 0 auto;
+    visibility: hidden;
+    opacity: 0;
+    filter: blur(14px);
+    scale: 0.95;
+    transition:
+      opacity 0.3s,
+      filter 0.3s,
+      scale 0.3s,
+      visibility 0s 0.3s;
+  }
+
+  /* The button already says it on screen. */
+  h3 {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  /* Every line of the tree. */
+  .area::before,
+  .branches::before,
+  .branch::before,
+  .branch::after,
+  ul::before {
+    content: '';
+    position: absolute;
+    border-radius: 2px;
+    background: var(--area);
+    transition: scale 0.5s cubic-bezier(0.3, 0.7, 0.2, 1);
+  }
+
+  /* From the button to the place where the branches hang. */
+  .area::before {
+    top: 0;
+    left: min(var(--button), var(--hub));
+    right: calc(100% - max(var(--button), var(--hub)) - var(--line-width));
+    height: var(--line-width);
+    transition-delay: 0.1s;
+  }
+
+  .branches {
+    position: relative;
+    display: grid;
+    gap: var(--branch-gap);
+    padding: 1.5rem 0 0 2.75rem;
+  }
+
+  .branches::before {
+    left: var(--hub);
+    top: 0;
+    width: var(--line-width);
+    height: 2.2rem;
+    transform-origin: top;
+    transition-delay: 0.2s;
+  }
+
+  .branch {
+    /* When each branch starts to grow. */
+    --start: calc(0.35s + var(--row) * 0.12s);
+    position: relative;
+  }
+
+  .branch::before {
+    left: calc(var(--hub) - 2.75rem);
+    top: 0.7rem;
+    width: 1.5rem;
+    height: var(--line-width);
+    transform-origin: left;
+    transition-delay: var(--start);
+  }
+
+  .branch::after {
+    left: calc(var(--hub) - 2.75rem);
+    top: 0.7rem;
+    width: var(--line-width);
+    height: calc(100% + var(--branch-gap));
+    transform-origin: top;
+    transition-delay: var(--start);
+  }
+
+  .branch:last-child::after,
+  ul::before {
+    display: none;
+  }
+
+  h4 {
+    margin-bottom: 0.6rem;
+    font-size: 1rem;
+    font-weight: 600;
+    color: color-mix(in oklab, var(--area) 70%, #ffffff);
+  }
+
+  ul {
+    position: relative;
+    display: grid;
+    /* Two columns on phones, one on the narrowest. */
+    grid-template-columns: repeat(auto-fill, minmax(8rem, 1fr));
+    gap: 0.6rem 0.75rem;
+  }
+
+  li {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    font-size: 0.95rem;
+    line-height: 1.2;
+  }
+
+  .node {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    flex-shrink: 0;
+    place-items: center;
+    width: var(--node);
+    height: var(--node);
+    color: color-mix(in oklab, var(--area) 45%, #ffffff);
+    filter: drop-shadow(0 0 0.45rem color-mix(in oklab, var(--area) 55%, transparent));
+    transition:
+      color 0.4s,
+      filter 0.4s,
+      scale 0.5s var(--spring);
+    transition-delay: calc(var(--start) + 0.15s + var(--order) * 0.09s);
+  }
+
+  /* The edge and the inside of each node, cut with the shape of its area. */
+  .node::before,
+  .node::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: var(--area);
+    clip-path: var(--shape);
+    transition: background-color 0.4s;
+    transition-delay: inherit;
+  }
+
+  .node::after {
+    inset: 2px;
+    background: color-mix(in oklab, var(--area) 16%, #0d0f16);
+  }
+
+  .node :global(svg) {
+    width: var(--icon, 52%);
+    height: var(--icon, 52%);
+    transition: scale 0.35s var(--spring);
+  }
+
+  li:hover .node :global(svg) {
+    scale: 1.25;
+  }
+
+  /* Before growing, and while it closes: the lines go back and the light goes out. */
+  .waiting::before,
+  .waiting .branch::before {
+    scale: 0 1;
+  }
+
+  .waiting .branches::before,
+  .waiting .branch::after,
+  .waiting ul::before {
+    scale: 1 0;
+  }
+
+  .waiting .node {
+    scale: 0.82;
+    filter: none;
+    color: var(--muted);
+  }
+
+  .waiting .node::before {
+    background: var(--line);
+  }
+
+  .waiting *,
+  .waiting *::before,
+  .waiting *::after {
+    transition-delay: 0s;
+  }
+
+  @media (min-width: 40rem) {
+    ul {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  /* With room, each branch is a column that hangs from a line under the buttons. */
+  @media (min-width: 64rem) {
+    .area {
+      --node: 3.25rem;
+      --hub: 50%;
+      --drop: 1.75rem;
+      --column-gap: 2.5rem;
+      /* Four columns and their gaps always fit. */
+      --column: min(14.5rem, (100vw - 4rem - 3 * var(--column-gap)) / 4);
+      /* Where the line of each column goes: through the middle of its nodes. */
+      --axis: calc((var(--node) - var(--line-width)) / 2);
+    }
+
+    .branches {
+      grid-template-columns: repeat(var(--count), var(--column));
+      justify-content: center;
+      gap: var(--column-gap);
+      padding: 0;
+    }
+
+    .branches::before {
+      display: none;
+    }
+
+    .branch {
+      padding-top: var(--drop);
+    }
+
+    .branch::before {
+      left: var(--axis);
+      top: 0;
+      width: var(--line-width);
+      height: var(--drop);
+      transform-origin: top;
+    }
+
+    .branch::after {
+      left: var(--axis);
+      top: 0;
+      width: calc(100% + var(--column-gap) + var(--line-width));
+      height: var(--line-width);
+      transform-origin: var(--grow-from);
+      transition-delay: 0.25s;
+    }
+
+    h4 {
+      margin: 0.15rem 0 0.9rem;
+      font-size: 1.1rem;
+    }
+
+    ul {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 0.85rem;
+    }
+
+    ul::before {
+      display: block;
+      left: var(--axis);
+      top: -0.75rem;
+      bottom: calc(var(--node) / 2);
+      width: var(--line-width);
+      transform-origin: top;
+      transition-delay: calc(var(--start) + 0.1s);
+    }
+
+    li {
+      gap: 0.9rem;
+      font-size: 1.0625rem;
+    }
+
+    .waiting .branch::before {
+      scale: 1 0;
+    }
+
+    .waiting .branch::after {
+      scale: 0 1;
+    }
+  }
+</style>
