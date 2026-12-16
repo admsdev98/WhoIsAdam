@@ -144,8 +144,14 @@ const first = formatMonth(toMonth(jobs[0].start));
     pointer-events: none;
   }
 
+  /* The icon looks up and to the right: 45 degrees make it fly forwards. */
   .plane :global(svg) {
     rotate: 45deg;
+    transition: rotate 0.5s ease-in-out;
+  }
+
+  .returning .plane :global(svg) {
+    rotate: -135deg;
   }
 
   .jumps button:hover,

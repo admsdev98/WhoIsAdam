@@ -1,4 +1,5 @@
 ---
+import Info from '@lucide/astro/icons/info';
 import MapPin from '@lucide/astro/icons/map-pin';
 import SkillGroup from '../components/SkillGroup.astro';
 import { areas } from '../data/stack';
@@ -54,8 +55,9 @@ const toPanelId = (index: number) => `skills-panel-${index + 1}`;
       </div>
     </div>
     <p class="hint">
-      <span class="with-mouse">Pasa el ratón por una tecnología para ver dónde la he usado. Haz clic para dejarla fija.</span>
-      <span class="with-finger">Toca una tecnología para ver dónde la he usado.</span>
+      <Info size={18} />
+      <span class="with-mouse">Pasa el ratón o pulsa en una tecnología para ver más información</span>
+      <span class="with-finger">Pulsa en una tecnología para ver más información</span>
     </p>
   </div>
 </section>
@@ -233,11 +235,18 @@ const toPanelId = (index: number) => `skills-panel-${index + 1}`;
   }
 
   .hint {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
     max-width: none;
     margin-top: 2.5rem;
-    font-size: 0.9rem;
-    text-align: center;
+    font-size: 0.95rem;
     color: var(--muted);
+  }
+
+  .hint :global(svg) {
+    flex: none;
   }
 
   .with-mouse {

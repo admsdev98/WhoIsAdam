@@ -42,6 +42,8 @@ export function setupExperience() {
   };
 
   const show = (next: number) => {
+    // The plane turns round to go back, and keeps its heading once it arrives.
+    section.classList.toggle('returning', next < current);
     current = next;
     section.style.setProperty('--stop', String(current));
     jobs.forEach((job, index) => {

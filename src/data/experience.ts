@@ -44,12 +44,13 @@ export const jobs: Job[] = [
     company: 'Neux',
     start: '2026-08',
     summary:
-      'Desarrollo y colaboro en un equipo que crea productos con IA: las API, las bases de datos, las integraciones y el despliegue.',
+      'Desarrollo el backend de productos con IA para aplicaciones web y móviles, con Python, FastAPI, Node.js y PostgreSQL.',
     tasks: [
-      'Funcionalidades y mantenimiento del backend',
-      'Integración con servicios de IA y otras API',
-      'Seguridad y control de acceso',
-      'Pruebas, despliegue y monitorización',
+      'API y nuevas funcionalidades',
+      'Integración de modelos de IA, pagos, almacenamiento en la nube y sistemas de clientes',
+      'Generación de imágenes y vídeos con IA en segundo plano',
+      'Mejora de la seguridad, los permisos y las pruebas automáticas',
+      'Despliegues, herramientas internas de supervisión y resolución de errores en producción',
     ],
   },
 ];

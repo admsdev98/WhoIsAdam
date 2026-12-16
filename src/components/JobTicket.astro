@@ -30,13 +30,13 @@ const toDate = (date: string) => {
     <div class="stub">
       <dl>
         <div>
-          <dt>Salida</dt>
+          <dt>Desde</dt>
           <dd>{toDate(job.start)}</dd>
         </div>
         <span class="route"><Plane size={18} /></span>
         <div>
-          <dt>Llegada</dt>
-          <dd>{job.end ? toDate(job.end) : 'En vuelo'}</dd>
+          <dt>Hasta</dt>
+          <dd>{job.end ? toDate(job.end) : 'HOY'}</dd>
         </div>
       </dl>
       <span class="barcode"></span>

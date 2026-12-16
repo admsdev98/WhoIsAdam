@@ -1,6 +1,9 @@
 ---
 import { Image } from 'astro:assets';
 import ArrowUpRight from '@lucide/astro/icons/arrow-up-right';
+import ChevronLeft from '@lucide/astro/icons/chevron-left';
+import ChevronRight from '@lucide/astro/icons/chevron-right';
+import Info from '@lucide/astro/icons/info';
 import article from '../assets/there-will-be-code/article.png';
 import issue from '../assets/there-will-be-code/issue.png';
 import newsletter from '../assets/there-will-be-code/newsletter.png';
@@ -14,7 +17,7 @@ const sizes = '(min-width: 56rem) 48rem, 150vw';
 ---
 
 <section class="project" id="project" data-showcase>
-  <div class="wrap stage" data-stage>
+  <div class="wrap stage">
     <div class="text">
       <header>
         <p class="kind">{project.kind}</p>
@@ -48,6 +51,17 @@ const sizes = '(min-width: 56rem) 48rem, 150vw';
         <div class="phone">
           <Image src={phone} alt="ThereWillBeCode en un móvil" widths={[390, 780]} sizes="12rem" />
         </div>
+        <div class="scroller" tabindex="-1" data-scroller><div></div></div>
+      </div>
+      <div class="controls">
+        <button type="button" aria-label="Imagen anterior" data-move="-1"><ChevronLeft /></button>
+        <p class="count" role="status" data-count></p>
+        <button type="button" aria-label="Imagen siguiente" data-move="1"><ChevronRight /></button>
+        <p class="hint">
+          <Info size={18} />
+          <span class="with-mouse">{project.hint.mouse}</span>
+          <span class="with-finger">{project.hint.touch}</span>
+        </p>
       </div>
     </div>
   </div>
@@ -118,11 +132,13 @@ const sizes = '(min-width: 56rem) 48rem, 150vw';
   .home,
   .light,
   .tablet,
-  .phone {
+  .phone,
+  .scroller,
+  .controls {
     display: none;
   }
 
-  .pinned {
+  .live {
     --issue: 0;
     --article: 0;
     --reading: 0;
@@ -136,26 +152,110 @@ const sizes = '(min-width: 56rem) 48rem, 150vw';
     --pointer-y: 0;
     --home: 0;
     --devices: 0;
-    height: 700svh;
-    padding-block: 0;
   }
 
-  .pinned .stage {
-    position: sticky;
-    top: 0;
-    height: 100svh;
-    padding-block: calc(var(--nav-height) + 1rem);
-    align-content: center;
+  /* Over the captures, and see-through: it only gives them a scroll of their own. */
+  .scroller {
+    position: absolute;
+    inset: 0;
+    /* In front of the phone, which comes forward in 3D. */
+    transform: translateZ(calc(var(--phone-depth) + 1px));
+    overflow: auto;
+    scrollbar-width: none;
+    outline: none;
   }
 
-  .pinned .device {
+  .scroller > div {
+    --travel: 90rem;
+    width: calc(100% + var(--travel));
+    height: 100%;
+  }
+
+  .live .scroller {
+    display: block;
+  }
+
+  .live .scene:has(.scroller:hover) .screen {
+    border-color: var(--project-accent);
+  }
+
+  .live .controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 0.75rem;
+    position: relative;
+    margin-top: 1.5rem;
+  }
+
+  .controls button {
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    border: 1px solid #777d83;
+    border-radius: 50%;
+  }
+
+  .controls button:hover {
+    border-color: currentColor;
+  }
+
+  .controls [aria-disabled='true'] {
+    opacity: 0.35;
+    cursor: default;
+  }
+
+  .controls button:focus-visible {
+    outline-color: var(--project-accent);
+  }
+
+  .count {
+    min-width: 3.5rem;
+    text-align: center;
+    font-size: 1rem;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .hint {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.95rem;
+    color: #c6cacd;
+  }
+
+  .hint :global(svg) {
+    flex: none;
+  }
+
+  .with-mouse {
+    display: none;
+  }
+
+  @media (hover: hover) {
+    .with-mouse {
+      display: inline;
+    }
+
+    .with-finger {
+      display: none;
+    }
+
+    .scroller > div {
+      width: 100%;
+      height: calc(100% + var(--travel));
+    }
+  }
+
+  .live .device {
     --tablet-depth: 15px;
     --phone-depth: 30px;
     position: relative;
     perspective: 1500px;
   }
 
-  .pinned .device::before {
+  .live .device::before {
     content: '';
     position: absolute;
     inset: -22%;
@@ -164,7 +264,7 @@ const sizes = '(min-width: 56rem) 48rem, 150vw';
   }
 
   /* Turned in 3D, and almost flat while there is something to read. */
-  .pinned .scene {
+  .live .scene {
     --flat: max(var(--sources), var(--buttons), var(--form));
     position: relative;
     transform-style: preserve-3d;
@@ -173,25 +273,30 @@ const sizes = '(min-width: 56rem) 48rem, 150vw';
     transition: transform 0.35s ease-out;
   }
 
-  .pinned .screen {
-    aspect-ratio: auto;
-    /* What the text above leaves free. */
-    height: min(44svh, 100vw, 100svh - 2 * var(--nav-height) - 22.5rem);
+  :global([data-effects='off']) .live .scene {
+    transform: none;
+  }
+
+  .live .screen {
+    aspect-ratio: 1;
+    width: 100%;
+    /* The text, the captures and the controls fit on a phone together. */
+    max-height: clamp(12rem, 45svh, 28rem);
     border-color: #4a4e53;
     box-shadow: 0 2rem 4rem rgb(0 0 0 / 0.55);
   }
 
-  .pinned .shot {
+  .live .shot {
     display: block;
     width: 150%;
   }
 
-  .pinned .issue {
+  .live .issue {
     translate: 0 calc(var(--issue) * (100cqh - 100%));
   }
 
   /* The zoom looks for the buttons that save and share the story. */
-  .pinned .article {
+  .live .article {
     opacity: var(--article);
     transform-origin: 80.6% 59.6%;
     /* First to the right edge, where the sources are. Then to the buttons. */
@@ -205,18 +310,18 @@ const sizes = '(min-width: 56rem) 48rem, 150vw';
   }
 
   /* A square that covers the screen, centred on the form. */
-  .pinned .newsletter {
+  .live .newsletter {
     opacity: var(--newsletter);
     width: max(100cqw, 100cqh);
     translate: calc((100cqw - 100%) / 2) calc((100cqh - 100%) / 2);
   }
 
-  .pinned .home {
+  .live .home {
     opacity: var(--home);
   }
 
   /* Darkens everything except the part that the text talks about. */
-  .pinned .light {
+  .live .light {
     --on: 0;
     display: block;
     position: absolute;
@@ -228,29 +333,29 @@ const sizes = '(min-width: 56rem) 48rem, 150vw';
   }
 
   /* Measured on the captures. */
-  .pinned .sources {
+  .live .sources {
     --on: var(--sources);
     inset: 45.6% 2.6% 43.2% 70%;
   }
 
-  .pinned .buttons {
+  .live .buttons {
     --on: var(--buttons);
     inset: 57.9% 8.4% 38.2% 70.2%;
     outline-width: 1px;
   }
 
-  .pinned .form {
+  .live .form {
     --on: var(--form);
     inset: 44.4% 12% 43.6% 12%;
   }
 
-  .pinned .screen {
+  .live .screen {
     scale: calc(1 - var(--devices) * 0.12);
     transform-origin: 0 40%;
   }
 
-  .pinned .tablet,
-  .pinned .phone {
+  .live .tablet,
+  .live .phone {
     display: block;
     position: absolute;
     overflow: hidden;
@@ -259,9 +364,9 @@ const sizes = '(min-width: 56rem) 48rem, 150vw';
     box-shadow: 0 1.2rem 2.5rem rgb(0 0 0 / 0.45);
   }
 
-  .pinned .tablet {
+  .live .tablet {
     right: 13%;
-    bottom: -4%;
+    bottom: 1%;
     height: 74%;
     aspect-ratio: 820 / 1120;
     border-radius: 1.1rem;
@@ -269,9 +374,9 @@ const sizes = '(min-width: 56rem) 48rem, 150vw';
     translate: 0 calc((1 - var(--devices)) * 45%);
   }
 
-  .pinned .phone {
+  .live .phone {
     right: 0;
-    bottom: -8%;
+    bottom: -2%;
     height: 60%;
     aspect-ratio: 780 / 1688;
     border-width: 5px;
@@ -290,6 +395,11 @@ const sizes = '(min-width: 56rem) 48rem, 150vw';
   }
 
   @media (min-width: 56rem) {
+    .project {
+      --space: clamp(2rem, 6svh, 5rem);
+      padding-block: var(--space);
+    }
+
     .stage {
       grid-template-columns: 23rem minmax(0, 1fr);
       align-items: center;
@@ -300,19 +410,24 @@ const sizes = '(min-width: 56rem) 48rem, 150vw';
       gap: 2.25rem;
     }
 
-    .pinned .screen {
-      height: auto;
+    .live .screen {
+      max-height: none;
       aspect-ratio: 8 / 6;
     }
 
-    .pinned .device {
+    .live .controls {
+      margin-top: 2.5rem;
+    }
+
+    .live .device {
       --zoom-shift: -28%;
       --tablet-depth: 50px;
       --phone-depth: 110px;
-      width: min(100%, (100svh - 2 * var(--nav-height) - 2rem) * 8 / 6);
+      /* Captures and controls fit on the screen together. */
+      width: min(100%, max(24rem, (100svh - var(--nav-height) - 2 * var(--space) - 5.5rem) * 8 / 6));
     }
 
-    .pinned .shot:not(.newsletter) {
+    .live .shot:not(.newsletter) {
       width: 112%;
     }
   }
